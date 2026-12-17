@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+
+  --background: #ffffff;
+  --foreground: #09090b;
+  --surface: #f4f4f5;
+  --muted-surface: #f4f4f5;
+  --muted-foreground: #71717a;
+  --border: #e4e4e7;
+  --accent: #0171e3;
+  --accent-secondary: #856ed9;
+  --focus-ring: #0171e3;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-muted-surface: var(--muted-surface);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-secondary: var(--accent-secondary);
+  --color-focus-ring: var(--focus-ring);
+
+  --font-sans: var(--font-plus-jakarta), system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
+}
+
+html,
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Stitch opening wordmark keyframes (preserved reveal & #856ed9 sweep, no fade-out) */
+.stitch-wordmark-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px #e4e4e7;
+  transition: opacity 0.35s ease-out;
+}
+
+.stitch-wordmark-fill {
+  background-image: linear-gradient(
+    105deg,
+    #09090b 0%,
+    #09090b 43%,
+    #856ed9 50%,
+    #09090b 57%,
+    #09090b 100%
+  );
+  background-size: 280% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  clip-path: polygon(0 0, 0% 0, 0% 100%, 0 100%);
+  animation: stitch-wordmark-reveal 1.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: clip-path, background-position;
+}
+
+@keyframes stitch-wordmark-reveal {
+  0% {
+    clip-path: polygon(0 0, 0% 0, 0% 100%, 0 100%);
+    background-position: 100% 0;
+  }
+  42% {
+    clip-path: polygon(0 0, 106% 0, 100% 100%, 0 100%);
+    background-position: 100% 0;
+  }
+  48% {
+    clip-path: polygon(0 0, 106% 0, 100% 100%, 0 100%);
+    background-position: 100% 0;
+  }
+  92% {
+    clip-path: polygon(0 0, 106% 0, 100% 100%, 0 100%);
+    background-position: 0% 0;
+  }
+  100% {
+    clip-path: polygon(0 0, 106% 0, 100% 100%, 0 100%);
+    background-position: 0% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stitch-wordmark-fill {
+    animation: none;
+    clip-path: none;
+    background-position: 0% 0;
+  }
+}
