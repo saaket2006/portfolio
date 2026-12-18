@@ -1,22 +1,18 @@
 import type { Metadata } from "next";
 import { InternalPageShell } from "@/components/internal-page-shell";
-import { profile } from "@/data/profile";
+import { MeSection } from "@/components/me-section";
 
 export const metadata: Metadata = {
   title: "Me",
 };
 
-export default function MePage() {
+import { readPublished } from "@/lib/cms/content";
+
+export default async function MePage() {
+  const { profile, settings: { socialLinks } } = await readPublished();
   return (
-    <InternalPageShell
-      title="Me"
-      subtitle="Personal introduction and background."
-      activeHref="/me"
-    >
-      <p className="text-sm text-muted-foreground">
-        {profile.name} — {profile.title}. Detailed biography and background
-        sections will be populated in a subsequent phase.
-      </p>
+    <InternalPageShell activeHref="/me">
+      <MeSection profile={profile} socialLinks={socialLinks} />
     </InternalPageShell>
   );
 }

@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { PORTFOLIO_EASE } from "@/lib/motion";
 import type { NavItem, Profile } from "@/types/portfolio";
 import { AvatarStage } from "./avatar-stage";
 import { FluidCursor } from "./fluid-cursor";
@@ -180,7 +181,7 @@ export function HomeExperience({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-background px-4 py-10 text-foreground md:py-16">
+      <div className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-background px-4 py-10 text-foreground md:py-16 [@media(max-height:500px)]:py-3!">
         {stage === "interactive" && <FluidCursor />}
 
         {/* White opening backdrop sitting behind the persistent heading (z-40 < z-50) */}
@@ -205,10 +206,10 @@ export function HomeExperience({
         <main
           className={`relative flex w-full max-w-2xl flex-col items-center text-center ${
             showBackdrop ? "z-50" : "z-10"
-          }`}
+          } ${!elementsVisible ? "pointer-events-none" : ""}`}
         >
           {/* Identity lockup: single persistent <h1> shared between opening and homepage */}
-          <div className="mb-6 md:mb-8">
+          <div className="mb-6 md:mb-8 [@media(max-height:500px)]:mb-2!">
             <motion.h1
               ref={headingRef}
               initial={false}
@@ -232,10 +233,10 @@ export function HomeExperience({
                   ? { duration: 0 }
                   : {
                       duration: skipped ? 0.3 : 0.65,
-                      ease: [0.22, 1, 0.36, 1],
+                      ease: PORTFOLIO_EASE,
                     }
               }
-              className={`font-display relative inline-block whitespace-nowrap text-4xl leading-[0.95] font-bold tracking-[-0.04em] text-foreground sm:text-5xl md:text-6xl ${
+              className={`font-display relative inline-block text-[clamp(1.85rem,8.5vw,2.25rem)] leading-[0.95] font-bold tracking-[-0.04em] text-foreground sm:whitespace-nowrap sm:text-5xl md:text-6xl [@media(max-height:500px)]:text-3xl! ${
                 showBackdrop ? "z-50" : "z-10"
               }`}
             >
@@ -265,6 +266,7 @@ export function HomeExperience({
             </motion.h1>
 
             <motion.p
+              aria-hidden={!elementsVisible}
               initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
               animate={
                 elementsVisible
@@ -275,25 +277,32 @@ export function HomeExperience({
               }
               transition={{
                 duration: 0.45,
-                ease: [0.22, 1, 0.36, 1],
+                ease: PORTFOLIO_EASE,
               }}
-              className="mt-2 text-base font-medium text-muted-foreground sm:text-lg"
+              className="mt-2 text-base font-medium text-muted-foreground sm:text-lg [@media(max-height:500px)]:mt-1! [@media(max-height:500px)]:text-sm!"
             >
               {profile.title}
             </motion.p>
           </div>
 
           {/* Centered stationary avatar */}
-          <div className="relative h-56 w-52 sm:h-68 sm:w-64 md:h-72 md:w-72">
+          <div
+            aria-hidden={!elementsVisible}
+            className="relative h-56 w-52 sm:h-68 sm:w-64 md:h-72 md:w-72 [@media(max-height:500px)]:h-28! [@media(max-height:500px)]:w-28!"
+          >
             <AvatarStage name={profile.name} active={elementsVisible} />
           </div>
 
           {/* 5-tile navigation grid */}
           <nav
             aria-label="Primary portfolio sections"
-            className="mt-6 w-full max-w-2xl"
+            aria-hidden={!elementsVisible}
+            inert={!elementsVisible}
+            className={`mt-6 w-full max-w-2xl [@media(max-height:500px)]:mt-3! ${
+              !elementsVisible ? "pointer-events-none" : ""
+            }`}
           >
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 [@media(max-height:500px)]:grid-cols-5! [@media(max-height:500px)]:gap-2!">
               {sectionLinks.map((item, idx) => {
                 const Icon = NAV_ICONS[item.href] ?? User;
                 const iconColor = NAV_ACCENTS[item.href] ?? "text-accent";
@@ -316,16 +325,19 @@ export function HomeExperience({
                     }
                     transition={{
                       duration: 0.4,
-                      ease: [0.22, 1, 0.36, 1],
+                      ease: PORTFOLIO_EASE,
                       delay: 0.08 + idx * 0.04,
                     }}
                     className={
-                      isLastOdd ? "col-span-2 sm:col-span-1" : undefined
+                      isLastOdd
+                        ? "col-span-2 sm:col-span-1 [@media(max-height:500px)]:col-span-1!"
+                        : undefined
                     }
                   >
                     <Link
                       href={item.href}
-                      className="group flex aspect-[5/3] w-full flex-col items-center justify-center gap-1.5 rounded-2xl border border-border bg-white/40 px-4 py-4 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground/20 hover:bg-surface/70 active:scale-95 md:aspect-square md:p-5"
+                      tabIndex={elementsVisible ? undefined : -1}
+                      className="group flex h-24 w-full flex-col items-center justify-center gap-1.5 rounded-2xl border border-border bg-white/40 px-4 py-4 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground/20 hover:bg-surface/70 active:scale-95 sm:h-auto sm:aspect-[5/3] md:aspect-square md:p-5 [@media(max-height:500px)]:h-16! [@media(max-height:500px)]:aspect-auto! [@media(max-height:500px)]:py-2!"
                     >
                       <Icon
                         aria-hidden="true"

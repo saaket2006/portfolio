@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "repository": {
     "type": "git",
@@ -21,11 +22,18 @@
   },
   "homepage": "https://github.com/saaket2006/portfolio#readme",
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1193.0",
+    "@napi-rs/canvas": "^1.2.1",
     "lucide-react": "^1.94.0",
     "motion": "^15.0.3",
     "next": "^16.5.3",
+    "next-auth": "^5.0.0-beta.32",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
@@ -35,6 +43,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
     "tailwindcss": "^4.3.5",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }

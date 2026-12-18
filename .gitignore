@@ -26,6 +26,9 @@ next-env.d.ts
 
 # Testing
 /coverage/
+/test-results/
+/playwright-report/
+/tests/
 
 # Cache
 .eslintcache
@@ -46,3 +49,5 @@ Desktop.ini
 
 # Local design references
 /references/
+/docs/
+/.agents/

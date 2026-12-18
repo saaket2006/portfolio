@@ -12,6 +12,7 @@ const CURL_STRENGTH = 6;
 const SPLAT_FORCE = 2600;
 const MOVE_SPLAT_RADIUS = 0.0013;
 const CLICK_SPLAT_RADIUS = 0.0031;
+const IDLE_SLEEP_MS = 6000;
 
 interface FBO {
   texture: WebGLTexture;
@@ -545,7 +546,33 @@ export function FluidCursor() {
       dye.swap();
     };
 
+    let lastTime = performance.now();
+    let lastActivityTime = lastTime;
+    let rafId = 0;
+    let isRunning = false;
+
+    const stopLoop = () => {
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      isRunning = false;
+    };
+
+    const startLoop = () => {
+      if (isRunning || document.hidden) return;
+      isRunning = true;
+      lastTime = performance.now();
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    const wakeOnActivity = () => {
+      lastActivityTime = performance.now();
+      startLoop();
+    };
+
     const handleMouseMove = (event: MouseEvent) => {
+      wakeOnActivity();
       const rect = canvas.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return;
       const x = (event.clientX - rect.left) / rect.width;
@@ -571,6 +598,7 @@ export function FluidCursor() {
     };
 
     const handleMouseDown = (event: MouseEvent) => {
+      wakeOnActivity();
       const rect = canvas.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return;
       const x = (event.clientX - rect.left) / rect.width;
@@ -581,14 +609,26 @@ export function FluidCursor() {
       lastY = y;
     };
 
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        stopLoop();
+      } else {
+        wakeOnActivity();
+      }
+    };
+
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
     window.addEventListener("mousedown", handleMouseDown, { passive: true });
+    window.addEventListener("pointermove", wakeOnActivity, { passive: true });
+    window.addEventListener("pointerdown", wakeOnActivity, { passive: true });
     window.addEventListener("resize", resizeCanvas, { passive: true });
-
-    let lastTime = performance.now();
-    let rafId = 0;
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     const step = (now: number) => {
+      if (document.hidden) {
+        stopLoop();
+        return;
+      }
       const dt = Math.min((now - lastTime) / 1000, 0.016667);
       lastTime = now;
 
@@ -759,16 +799,33 @@ export function FluidCursor() {
       gl.uniform1i(gl.getUniformLocation(displayProgram, "uTexture"), 0);
       blit(null);
 
+      if (
+        !moved &&
+        pendingClicks.length === 0 &&
+        now - lastActivityTime >= IDLE_SLEEP_MS
+      ) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        stopLoop();
+        return;
+      }
+
       rafId = window.requestAnimationFrame(step);
     };
 
-    rafId = window.requestAnimationFrame(step);
+    if (!document.hidden) {
+      startLoop();
+    }
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      stopLoop();
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("mousedown", handleMouseDown);
+      window.removeEventListener("pointermove", wakeOnActivity);
+      window.removeEventListener("pointerdown", wakeOnActivity);
       window.removeEventListener("resize", resizeCanvas);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
 
       const textures = [
         dye.read.texture,

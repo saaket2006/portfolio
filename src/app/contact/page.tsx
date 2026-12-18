@@ -1,33 +1,30 @@
 import type { Metadata } from "next";
-import { ArrowUpRight } from "lucide-react";
+import { ContactSection } from "@/components/contact-section";
 import { InternalPageShell } from "@/components/internal-page-shell";
-import { socialLinks } from "@/data/socials";
+import { contactConfig } from "@/data/contact";
 
 export const metadata: Metadata = {
   title: "Contact",
 };
 
-export default function ContactPage() {
+import { readPublished } from "@/lib/cms/content";
+
+export default async function ContactPage() {
+  const { profile, settings: { contact, socialLinks } } = await readPublished();
   return (
-    <InternalPageShell
-      title="Contact"
-      subtitle="Connect via confirmed profiles. Direct contact form functionality is deferred."
-      activeHref="/contact"
-    >
-      <div className="flex flex-wrap gap-3">
-        {socialLinks.map((link) => (
-          <a
-            key={link.id}
-            href={link.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-accent/50 hover:text-accent"
-          >
-            <span>{link.label}</span>
-            <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-          </a>
-        ))}
-      </div>
+    <InternalPageShell activeHref="/contact">
+      <ContactSection
+        name={profile.name}
+        sectionLabel={contact.sectionLabel}
+        heading={contact.heading}
+        supportingText={contact.supportingText}
+        email={contact.email}
+        copyConfirmation={contactConfig.copyConfirmation}
+        socialLinks={socialLinks}
+        resume={contactConfig.resume}
+        opportunities={contact.opportunities}
+        form={contactConfig.form}
+      />
     </InternalPageShell>
   );
 }

@@ -96,3 +96,31 @@ body {
     background-position: 0% 0;
   }
 }
+/* Portfolio administration */
+.cms-shell {
+  --cms-line: #dedde6;
+}
+.cms-shell :focus-visible {
+  outline: 2px solid #2865bb;
+  outline-offset: 3px;
+}
+.cms-input {
+  @apply w-full rounded-lg border bg-background px-3 py-2 text-sm;
+  border-color: var(--cms-line, #dedde6);
+}
+.cms-button, .cms-primary {
+  @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors motion-reduce:transition-none disabled:opacity-50;
+}
+.cms-button {
+  @apply border-border bg-background hover:bg-surface;
+}
+.cms-primary {
+  @apply border-transparent bg-[#245fb4] text-white hover:bg-[#1d4e94];
+}
+.cms-button[aria-pressed="true"], .cms-button[aria-current="page"] {
+  @apply border-[#cdc3e6] bg-[#eee9f8];
+}
+.cms-shell nav {
+  scrollbar-width: thin;
+  scrollbar-color: #c3b9d4 transparent;
+}

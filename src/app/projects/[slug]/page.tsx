@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { InternalPageShell } from "@/components/internal-page-shell";
-import { getProjectBySlug } from "@/data/projects";
+import { ProjectDetail } from "@/components/project-detail";
+import { readPublished } from "@/lib/cms/content";
 
 interface ProjectDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -11,7 +12,7 @@ export async function generateMetadata({
   params,
 }: ProjectDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const project = getProjectBySlug(slug);
+  const project = (await readPublished()).projects.find(item => item.slug === slug);
   return {
     title: project ? project.title : "Project",
   };
@@ -21,21 +22,15 @@ export default async function ProjectDetailPage({
   params,
 }: ProjectDetailPageProps) {
   const { slug } = await params;
-  const project = getProjectBySlug(slug);
+  const project = (await readPublished()).projects.find(item => item.slug === slug);
 
   if (!project) {
     notFound();
   }
 
   return (
-    <InternalPageShell
-      title={project.title}
-      subtitle={project.summary}
-      activeHref="/projects"
-    >
-      <p className="text-sm text-muted-foreground">
-        Project case study details will be expanded in a subsequent phase.
-      </p>
+    <InternalPageShell activeHref="/projects">
+      <ProjectDetail project={project} />
     </InternalPageShell>
   );
 }

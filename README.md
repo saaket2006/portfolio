@@ -63,7 +63,7 @@ portfolio/
 
 ## Environment & Git Ignore
 
-Copy `.env.example` to `.env.local` if needed; no environment variables are required for local development or builds in this phase.
+Copy `.env.example` to `.env` if needed; no environment variables are required for local development or builds in this phase.
 
 - `.gitignore` excludes `node_modules/`, `.next/`, `out/`, build outputs, `.env*` (while keeping `.env.example`), keys/certificates, logs, caches, editor/OS files, and `/references/`.
 - `references/` is intentionally local-only so raw assets and third-party inspiration are never committed or exposed in `public/`.
