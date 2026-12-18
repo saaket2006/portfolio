@@ -4,6 +4,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 5;
 const RATE_LIMIT_MAX_ENTRIES = 1000;
+const MAX_REQUEST_BYTES = 16 * 1024;
 const RESEND_TIMEOUT_MS = 10_000;
 const RECIPIENT_EMAIL = "saaket.hyd@gmail.com";
 const DEFAULT_FROM_EMAIL = "Saaket Portfolio <onboarding@resend.dev>";
@@ -98,6 +99,66 @@ function escapeHtml(value: string): string {
     .replaceAll("'", "&#39;");
 }
 
+async function readBoundedText(
+  request: Request,
+  maxBytes: number,
+): Promise<
+  { ok: true; text: string } | { ok: false; status: number; error: string }
+> {
+  const contentLengthHeader = request.headers.get("content-length");
+  if (contentLengthHeader) {
+    const contentLength = Number.parseInt(contentLengthHeader, 10);
+    if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+      return {
+        ok: false,
+        status: 413,
+        error: "Request payload is too large.",
+      };
+    }
+  }
+
+  if (!request.body) {
+    const text = await request.text();
+    if (Buffer.byteLength(text, "utf8") > maxBytes) {
+      return {
+        ok: false,
+        status: 413,
+        error: "Request payload is too large.",
+      };
+    }
+    return { ok: true, text };
+  }
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (!value) continue;
+
+    totalBytes += value.byteLength;
+    if (totalBytes > maxBytes) {
+      await reader.cancel().catch(() => undefined);
+      return {
+        ok: false,
+        status: 413,
+        error: "Request payload is too large.",
+      };
+    }
+    chunks.push(value);
+  }
+
+  const decoder = new TextDecoder("utf-8");
+  return {
+    ok: true,
+    text:
+      chunks.map((chunk) => decoder.decode(chunk, { stream: true })).join("") +
+      decoder.decode(),
+  };
+}
+
 export async function POST(request: Request) {
   const ip = getClientIp(request);
   if (isRateLimited(ip)) {
@@ -107,15 +168,50 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: ContactPayload;
+  const contentType = request.headers.get("content-type") ?? "";
+  const mediaType = contentType.split(";")[0]?.trim().toLowerCase();
+  if (mediaType !== "application/json") {
+    return NextResponse.json(
+      { error: "Content-Type must be application/json." },
+      { status: 415 },
+    );
+  }
+
+  let rawBody: string;
   try {
-    body = (await request.json()) as ContactPayload;
+    const bounded = await readBoundedText(request, MAX_REQUEST_BYTES);
+    if (!bounded.ok) {
+      return NextResponse.json(
+        { error: bounded.error },
+        { status: bounded.status },
+      );
+    }
+    rawBody = bounded.text;
   } catch {
     return NextResponse.json(
       { error: "Invalid request payload." },
       { status: 400 },
     );
   }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawBody);
+  } catch {
+    return NextResponse.json(
+      { error: "Invalid request payload." },
+      { status: 400 },
+    );
+  }
+
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return NextResponse.json(
+      { error: "Invalid request payload." },
+      { status: 400 },
+    );
+  }
+
+  const body = parsed as ContactPayload;
 
   // Honeypot check
   if (typeof body.botcheck === "string" && body.botcheck.trim().length > 0) {
