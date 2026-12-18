@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { unstable_cache } from "next/cache";
 import { z } from "zod";
 import { checksum, getJson, headObject, putJson, storageStatus } from "./storage";
+import { recordCacheEvent } from "./r2-metrics";
 import { managedMedia, mapMedia, mediaId, portfolioSchema, type Portfolio } from "./schema";
 import { archiveKey, mediaEntry, mediaType, readMediaEntry } from "./media-storage";
 
@@ -141,16 +142,48 @@ export async function publishRevision(id: string, actor: string, operation: stri
   if (!await putJson(publishedKey, document, current.published?.etag)) throw new Conflict("Another publication completed first. Refresh before publishing.");
 }
 
-const cachedPublished = unstable_cache(async () => {
+let inflightPublished: Promise<{ content: Portfolio; media: Manifest }> | undefined;
+let bundleFetchCount = 0;
+
+const cachedPublishedBundle = unstable_cache(async () => {
+  bundleFetchCount += 1;
+  recordCacheEvent("published-bundle", "miss");
   const published = await readPublishedDocument();
   if (!published) throw new Error("No published portfolio exists in R2. Restore a draft in Settings and publish it.");
-  return published.value.content;
-}, ["portfolio-published-document-v2", process.env.CMS_PREFIX ?? ""], { tags: [publicTag], revalidate: 60 });
+  return { content: published.value.content, media: published.value.media };
+}, ["portfolio-published-bundle-v3", process.env.CMS_PREFIX ?? ""], { tags: [publicTag], revalidate: 300 });
+
+async function getPublishedBundle() {
+  if (inflightPublished) {
+    recordCacheEvent("published-bundle", "coalesced");
+    return inflightPublished;
+  }
+  const beforeCount = bundleFetchCount;
+  inflightPublished = cachedPublishedBundle().finally(() => {
+    inflightPublished = undefined;
+  });
+  const bundle = await inflightPublished;
+  if (bundleFetchCount === beforeCount) {
+    recordCacheEvent("published-bundle", "hit");
+  }
+  return bundle;
+}
 
 export const readPublished = cache(async () => {
   await connection();
-  return cachedPublished();
+  return (await getPublishedBundle()).content;
 });
+
+export async function readPublishedManifest(): Promise<Manifest> {
+  try {
+    return (await getPublishedBundle()).media;
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith("No published portfolio exists in R2")) {
+      return {};
+    }
+    throw error;
+  }
+}
 
 export async function readDraft() {
   const current = await readState();

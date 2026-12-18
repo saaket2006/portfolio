@@ -1,6 +1,18 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { GetObjectCommand, HeadObjectCommand, ListObjectsV2Command, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { recordR2Op } from "./r2-metrics";
+
+function keyPurpose(key: string) {
+  if (key.startsWith("content/")) return key;
+  if (key.startsWith("media/")) return "media";
+  if (key.startsWith("backups/media/catalog/")) return "media-catalog";
+  if (key.startsWith("backups/media/archive/")) return "media-archive";
+  if (key.startsWith("backups/media/uploads/")) return "media-uploads";
+  if (key.startsWith("backups/revisions/")) return "revisions";
+  if (key.startsWith("backups/")) return "backups";
+  return "other";
+}
 
 export const checksum = (body: Uint8Array | string) => createHash("sha256").update(body).digest("hex");
 export const storageStatus = (error: unknown) => (error as { $metadata?: { httpStatusCode?: number } })?.$metadata?.httpStatusCode;
@@ -29,11 +41,13 @@ function storage() {
 const signal = () => ({ abortSignal: AbortSignal.timeout(20000) });
 
 export async function getObject(key: string, range?: string) {
+  recordR2Op("GET", keyPurpose(key));
   const { client, bucket, prefix } = storage();
   return client.send(new GetObjectCommand({ Bucket: bucket, Key: prefix + key, Range: range }), signal());
 }
 
 export async function headObject(key: string) {
+  recordR2Op("HEAD", keyPurpose(key));
   const { client, bucket, prefix } = storage();
   return client.send(new HeadObjectCommand({ Bucket: bucket, Key: prefix + key }), signal());
 }
@@ -53,6 +67,7 @@ export async function getJson(key: string) {
 }
 
 export async function putObject(key: string, body: Uint8Array | string, type: string, etag?: string) {
+  recordR2Op("PUT", keyPurpose(key));
   const { client, bucket, prefix } = storage();
   const hash = checksum(body);
   try {
@@ -77,6 +92,7 @@ export async function putJson(key: string, data: unknown, etag?: string) {
 }
 
 export async function listObjects(folder: string, limit = 100, cursor?: string) {
+  recordR2Op("LIST", keyPurpose(folder));
   const { client, bucket, prefix } = storage();
   const result = await client.send(new ListObjectsV2Command({
     Bucket: bucket, Prefix: prefix + folder, MaxKeys: limit, ContinuationToken: cursor,

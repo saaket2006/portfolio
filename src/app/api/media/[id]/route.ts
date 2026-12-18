@@ -1,5 +1,5 @@
 import { getAdministrator } from "@/auth";
-import { readPublishedDocument } from "@/lib/cms/content";
+import { readPublishedManifest } from "@/lib/cms/content";
 import { readMediaEntry, readRecoveryMedia } from "@/lib/cms/media-storage";
 import { mediaId } from "@/lib/cms/schema";
 import { getObject, storageStatus } from "@/lib/cms/storage";
@@ -18,12 +18,12 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const draft = new URL(request.url).searchParams.get("draft") === "1";
   try {
     if (draft && !await getAdministrator()) return missing();
-    // The current public document authorizes each request, including conditional responses.
-    const entry = draft ? await readMediaEntry(id) : (await readPublishedDocument())?.value.media[id];
+    // The cached published manifest authorizes public requests and is invalidated on publish.
+    const entry = draft ? await readMediaEntry(id) : (await readPublishedManifest())[id];
     if (!entry) return missing();
     const etag = '"' + id + '"';
     const headers = new Headers({
-      "Cache-Control": draft ? "private, no-store" : "public, no-cache, must-revalidate",
+      "Cache-Control": draft ? "private, no-store" : "public, max-age=60, must-revalidate",
       "X-Content-Type-Options": "nosniff",
       "Content-Security-Policy": "default-src 'none'; sandbox",
       "Accept-Ranges": "bytes",

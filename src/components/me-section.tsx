@@ -256,6 +256,8 @@ export function ProfilePortrait({ portrait }: { portrait: NonNullable<Profile["m
         alt={portrait.alt}
         fill
         priority
+        fetchPriority="high"
+        decoding="sync"
         sizes="(max-width: 640px) 92vw, (max-width: 1024px) 448px, 42vw"
         className="object-cover object-top"
       />
