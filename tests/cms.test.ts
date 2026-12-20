@@ -53,6 +53,8 @@ import { createBackup, verifyBackup } from "@/lib/cms/recovery";
 import { readMediaEntry, retiredMediaKey } from "@/lib/cms/media-storage";
 import { detectType, storeMedia, uploadMedia } from "@/lib/cms/uploads";
 import { GET } from "@/app/api/media/[id]/route";
+import sitemap from "@/app/sitemap";
+import { homeMetadata, projectMetadata } from "@/lib/seo";
 import { publishDraft, readSectionHead, runMaintenance, saveSection } from "@/app/admin/actions";
 
 const fixtureAssets = new Map<string, { bytes: Buffer; type: "application/pdf" | "image/png"; folder: "certificates" | "profile" }>();
@@ -146,9 +148,48 @@ describe("publish and recovery", () => {
     expect((await readPublished()).profile.name).toBe("Draft name");
   });
 
+  it("reads sitemap entries and metadata from the published revision through a draft, publish, and rollback", async () => {
+    getAdministrator.mockResolvedValue(actor);
+    const original = seedPortfolio();
+    const originalId = await saveRevision(original, actor, null, randomUUID());
+    await publishDraft(originalId, null, randomUUID());
+    const baseline = await sitemap();
+    expect(baseline).toHaveLength(6 + original.projects.length);
+    expect(baseline.every(entry => /^https:\/\/saaketbaldawa\.com(?:$|\/(?!admin|api))/.test(entry.url) && !entry.lastModified)).toBe(true);
+
+    const edit = structuredClone(original);
+    const [editedProject] = edit.projects;
+    if (!editedProject) throw new Error("Expected a project fixture.");
+    const oldSlug = editedProject.slug;
+    editedProject.slug = "revised-project";
+    editedProject.shortDescription = "Published project summary";
+    edit.settings.description = "A revised portfolio description";
+    const editId = await saveRevision(edit, actor, originalId, randomUUID());
+    expect(await sitemap()).toEqual(baseline);
+    expect(homeMetadata(await readPublished()).description).toBe(homeMetadata(original).description);
+
+    await publishDraft(editId, originalId, randomUUID());
+    const published = await readPublished();
+    const [publishedProject] = published.projects;
+    if (!publishedProject) throw new Error("Expected a published project.");
+    expect(projectMetadata(publishedProject, published.profile.name).description).toBe("Published project summary");
+    expect(homeMetadata(published).description).toBe("A revised portfolio description");
+    const updated = await sitemap();
+    expect(updated).toContainEqual({ url: "https://saaketbaldawa.com/projects/revised-project" });
+    expect(updated).not.toContainEqual({ url: `https://saaketbaldawa.com/projects/${oldSlug}` });
+
+    const restored = randomUUID();
+    expect((await runMaintenance("restore", originalId, editId, restored)).message).toContain("new draft");
+    expect(await sitemap()).toEqual(updated);
+    expect((await publishDraft(restored, editId, randomUUID())).message).toBe("Draft published.");
+    expect(await sitemap()).toEqual(baseline);
+    expect(homeMetadata(await readPublished()).description).toBe(homeMetadata(original).description);
+  });
+
   it("requires an R2 publication even when a legacy fallback flag is present", async () => {
     vi.stubEnv("CMS_ENABLED", "false");
     await expect(readPublished()).rejects.toThrow("No published portfolio");
+    await expect(sitemap()).rejects.toThrow("No published portfolio");
   });
 
   it("rejects lost updates when two editors race and supports retrying the winner", async () => {

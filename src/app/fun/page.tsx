@@ -1,12 +1,10 @@
-import type { Metadata } from "next";
 import { FunSection } from "@/components/fun-section";
 import { InternalPageShell } from "@/components/internal-page-shell";
 
-export const metadata: Metadata = {
-  title: "Fun",
-};
-
 import { readPublished } from "@/lib/cms/content";
+import { sectionMetadata } from "@/lib/seo";
+
+export const metadata = sectionMetadata("/fun");
 
 export default async function FunPage() {
   const { fun } = await readPublished();

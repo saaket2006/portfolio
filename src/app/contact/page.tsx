@@ -1,13 +1,11 @@
-import type { Metadata } from "next";
 import { ContactSection } from "@/components/contact-section";
 import { InternalPageShell } from "@/components/internal-page-shell";
 import { contactConfig } from "@/data/contact";
 
-export const metadata: Metadata = {
-  title: "Contact",
-};
-
 import { readPublished } from "@/lib/cms/content";
+import { sectionMetadata } from "@/lib/seo";
+
+export const metadata = sectionMetadata("/contact");
 
 export default async function ContactPage() {
   const { profile, settings: { contact, socialLinks } } = await readPublished();

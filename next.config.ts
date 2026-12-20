@@ -47,6 +47,8 @@ const securityHeaders = [
     : []),
 ];
 
+const noindex = [{ key: "X-Robots-Tag", value: "noindex" }];
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   devIndicators: false,
@@ -66,6 +68,11 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders,
       },
+      { source: "/admin/:path*", headers: noindex },
+      { source: "/api/auth/:path*", headers: noindex },
+      { source: "/api/:endpoint(contact|github)", headers: noindex },
+      { source: "/api/dev/:path*", headers: noindex },
+      { source: "/documents/Saaket_Resume.pdf", headers: noindex },
     ];
   },
 };

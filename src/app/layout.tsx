@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import { connection } from "next/server";
 import { Playfair_Display, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
 import type { ReactNode } from "react";
 import { siteConfig } from "@/config/site";
-import { readPublished } from "@/lib/cms/content";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -27,31 +25,10 @@ const playfairDisplay = Playfair_Display({
   display: "swap",
 });
 
-export async function generateMetadata(): Promise<Metadata> {
-  await connection();
-  const published = await readPublished().catch(() => null);
-  if (!published) return { metadataBase: new URL(siteConfig.url), title: siteConfig.title };
-  const { profile, settings } = published;
-  return {
-    metadataBase: new URL(siteConfig.url),
-    title: {
-      default: profile.name,
-      template: `%s | ${profile.name}`,
-    },
-    description: settings.description,
-    openGraph: {
-      title: settings.seoTitle,
-      description: settings.description,
-      siteName: settings.seoTitle,
-      type: "website",
-    },
-    twitter: {
-      card: "summary",
-      title: settings.seoTitle,
-      description: settings.description,
-    },
-  };
-}
+export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
+  title: { default: siteConfig.title, template: `%s | ${siteConfig.name}` },
+};
 
 export default function RootLayout({
   children,

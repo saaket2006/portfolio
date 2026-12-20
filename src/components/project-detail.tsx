@@ -123,6 +123,9 @@ export function ProjectDetail({ project }: ProjectDetailProps) {
           Technology Stack
         </h2>
         <ProjectTechStack categories={project.techStack} />
+        <p className="text-sm text-muted-foreground">
+          Explore my <Link href="/skills" className="underline underline-offset-4 hover:text-accent">technical skills and certifications</Link>.
+        </p>
       </section>
 
       {/* Architecture and Workflow */}

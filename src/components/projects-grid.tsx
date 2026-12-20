@@ -1,17 +1,19 @@
 "use client";
 
+import Link from "next/link";
 import { MotionConfig, motion, useReducedMotion } from "motion/react";
 import { PORTFOLIO_EASE } from "@/lib/motion";
 import type { Project } from "@/types/portfolio";
 import { ProjectCard } from "./project-card";
 
 interface ProjectsGridProps {
+  showSkillsLink?: boolean;
   projects: readonly Project[];
   preview?: boolean;
   revision?: string;
 }
 
-export function ProjectsGrid({ projects, preview, revision }: ProjectsGridProps) {
+export function ProjectsGrid({ projects, preview, revision, showSkillsLink }: ProjectsGridProps) {
   const prefersReducedMotion = useReducedMotion();
 
   return (
@@ -36,6 +38,7 @@ export function ProjectsGrid({ projects, preview, revision }: ProjectsGridProps)
           </h1>
           <p className="mt-3 text-base leading-relaxed text-muted-foreground">
             From ideas and experiments to working systems.
+              {showSkillsLink && (<> Explore the <Link className="underline underline-offset-4 hover:text-accent" href="/skills">technical skills</Link> behind this work.</>)}
           </p>
         </motion.header>
 

@@ -125,3 +125,23 @@ body {
   scrollbar-width: thin;
   scrollbar-color: #c3b9d4 transparent;
 }
+.home-experience:has(main :focus-visible) [data-home-intro] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.home-experience:has(main :focus-visible) [data-home-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+@media (scripting: none), (prefers-reduced-motion: reduce) {
+  .home-experience [data-home-intro] {
+    display: none;
+  }
+
+  .home-experience [data-home-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

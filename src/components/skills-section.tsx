@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { MotionConfig, motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { PORTFOLIO_EASE } from "@/lib/motion";
@@ -7,12 +8,14 @@ import type {
   CertificateCategory,
   CertificateItem,
   SkillCategory,
+  NavItem,
 } from "@/types/portfolio";
 import { CertificateViewer } from "./certificate-viewer";
 import { CertificationsGallery } from "./certifications-gallery";
 import { SkillCategoryBlock } from "./skill-category-block";
 
 interface SkillsSectionProps {
+  projectExamples?: readonly NavItem[];
   skillCategories: readonly SkillCategory[];
   certificateCategories: readonly CertificateCategory[];
   certifications: readonly CertificateItem[];
@@ -22,6 +25,7 @@ export function SkillsSection({
   skillCategories,
   certificateCategories,
   certifications,
+  projectExamples,
 }: SkillsSectionProps) {
   const [activeCertificate, setActiveCertificate] =
     useState<CertificateItem | null>(null);
@@ -50,6 +54,16 @@ export function SkillsSection({
             </h1>
             <p className="mt-3 text-base leading-relaxed text-muted-foreground">
               The technologies, tools and concepts behind what I build.
+              {projectExamples && (
+                <> See {projectExamples.map(({ href, label }, index) => (
+                  <span key={href}>
+                    {index > 0 && " and "}
+                    <Link className="underline underline-offset-4 hover:text-accent" href={href}>{label}</Link>
+                  </span>
+                ))}{projectExamples.length === 0 && (
+                  <Link className="underline underline-offset-4 hover:text-accent" href="/projects">the project case studies</Link>
+                )} for examples.</>
+              )}
             </p>
           </motion.header>
 

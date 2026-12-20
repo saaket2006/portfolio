@@ -7,7 +7,7 @@ import { getObject, storageStatus } from "@/lib/cms/storage";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const privateHeaders = { "Cache-Control": "private, no-store" };
+const privateHeaders = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" };
 // Balanced caching for content-addressed public media: 1 day browser, 7 days shared CDN edge.
 // Cuts repeat R2 GetObject calls dramatically while bounding post-unpublish residual exposure.
 const publicCacheControl = "public, max-age=86400, s-maxage=604800";
@@ -42,6 +42,7 @@ function buildHeaders(id: string, type: string, draft: boolean) {
     "Accept-Ranges": type === "application/pdf" ? "bytes" : "none",
     ETag: '"' + id + '"',
   });
+  if (draft) headers.set("X-Robots-Tag", "noindex");
   if (type === "application/pdf") headers.set("Content-Disposition", 'inline; filename="certificate.pdf"');
   return headers;
 }

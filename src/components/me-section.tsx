@@ -10,9 +10,10 @@ import type { Profile, ProfileBentoBlock, SocialLink } from "@/types/portfolio";
 interface MeSectionProps {
   profile: Profile;
   socialLinks: readonly SocialLink[];
+  showWorkLinks?: boolean;
 }
 
-export function MeSection({ profile, socialLinks }: MeSectionProps) {
+export function MeSection({ profile, socialLinks, showWorkLinks }: MeSectionProps) {
   const prefersReducedMotion = useReducedMotion();
   const me = profile.me;
   if (!me) return null;
@@ -110,6 +111,9 @@ export function MeSection({ profile, socialLinks }: MeSectionProps) {
               </h2>
               <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-[0.95rem]">
                 {me.approach.body}
+                {showWorkLinks && (
+                  <> Explore the <Link className="underline underline-offset-4 hover:text-accent" href="/projects">project case studies</Link> and the <Link className="underline underline-offset-4 hover:text-accent" href="/skills">technical skills</Link> behind them.</>
+                )}
               </p>
             </div>
 

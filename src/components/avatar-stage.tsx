@@ -23,6 +23,7 @@ export function AvatarStage({ name, active }: AvatarStageProps) {
       />
 
       <motion.div
+        data-home-reveal
         initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
         animate={
           active

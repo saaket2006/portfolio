@@ -167,11 +167,7 @@ export function HomeExperience({
     if (stage !== "opening") return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (
-        event.key === "Escape" ||
-        event.key === "Enter" ||
-        event.key === " "
-      ) {
+      if (event.key === "Escape") {
         event.preventDefault();
         skipIntro();
       }
@@ -189,12 +185,13 @@ export function HomeExperience({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative flex min-h-dvh flex-col items-center justify-center overflow-x-clip bg-background px-4 py-10 text-foreground md:py-14 [@media(max-height:500px)]:py-3!">
+      <div className="home-experience relative flex min-h-dvh flex-col items-center justify-center overflow-x-clip bg-background px-4 py-10 text-foreground md:py-14 [@media(max-height:500px)]:py-3!">
         {stage === "interactive" && <FluidCursor />}
 
         {/* Full-screen opening wordmark overlay (z-40 backdrop + z-50 wordmark) */}
         {showBackdrop && (
           <div
+            data-home-intro
             role={stage === "opening" ? "button" : undefined}
             tabIndex={stage === "opening" ? 0 : -1}
             aria-label={
@@ -203,6 +200,12 @@ export function HomeExperience({
                 : undefined
             }
             onClick={stage === "opening" ? skipIntro : undefined}
+            onKeyDown={(event) => {
+              if (stage === "opening" && (event.key === "Enter" || event.key === " ")) {
+                event.preventDefault();
+                skipIntro();
+              }
+            }}
             className={`fixed inset-0 z-40 flex items-center justify-center bg-background transition-opacity duration-500 ease-out ${
               stage === "moving"
                 ? "pointer-events-none opacity-0"
@@ -242,14 +245,12 @@ export function HomeExperience({
         )}
 
         <main
-          className={`relative z-10 flex w-full max-w-5xl flex-col items-center text-center ${
-            !elementsVisible ? "pointer-events-none" : ""
-          }`}
+          className="relative z-10 flex w-full max-w-5xl flex-col items-center text-center"
         >
           {/* Top — Introduction */}
           <div className="mb-2 max-w-4xl sm:mb-3 [@media(max-height:500px)]:mb-1.5!">
             <motion.h1
-              aria-hidden={!elementsVisible}
+              data-home-reveal
               initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
               animate={
                 elementsVisible
@@ -261,11 +262,12 @@ export function HomeExperience({
               transition={{ duration: 0.45, ease: PORTFOLIO_EASE }}
               className="font-display text-3xl font-bold tracking-[-0.03em] text-foreground sm:text-4xl md:text-[3rem] md:leading-[1.1] [@media(max-height:500px)]:text-2xl!"
             >
+              <span className="sr-only">{profile.name} — </span>
               {headline}
             </motion.h1>
 
             <motion.p
-              aria-hidden={!elementsVisible}
+              data-home-reveal
               initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
               animate={
                 elementsVisible
@@ -281,7 +283,7 @@ export function HomeExperience({
             </motion.p>
 
             <motion.p
-              aria-hidden={!elementsVisible}
+              data-home-reveal
               initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
               animate={
                 elementsVisible
@@ -299,7 +301,7 @@ export function HomeExperience({
 
           {/* Middle — Full-viewport serif background wordmark with centered 3D avatar layered in front */}
           <motion.div
-            aria-hidden={!elementsVisible}
+            data-home-reveal
             initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.98 }}
             animate={
               elementsVisible
@@ -338,11 +340,8 @@ export function HomeExperience({
           {/* Bottom — 5-tile navigation grid (preserved) */}
           <nav
             aria-label="Primary portfolio sections"
-            aria-hidden={!elementsVisible}
-            inert={!elementsVisible}
-            className={`mt-5 w-full max-w-2xl sm:mt-6 [@media(max-height:500px)]:mt-3! ${
-              !elementsVisible ? "pointer-events-none" : ""
-            }`}
+            onFocus={skipIntro}
+            className="mt-5 w-full max-w-2xl sm:mt-6 [@media(max-height:500px)]:mt-3!"
           >
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 [@media(max-height:500px)]:grid-cols-5! [@media(max-height:500px)]:gap-2!">
               {sectionLinks.map((item, idx) => {
@@ -354,6 +353,7 @@ export function HomeExperience({
 
                 return (
                   <motion.li
+                    data-home-reveal
                     key={item.href}
                     initial={
                       prefersReducedMotion ? false : { opacity: 0, y: 10 }
@@ -378,7 +378,6 @@ export function HomeExperience({
                   >
                     <Link
                       href={item.href}
-                      tabIndex={elementsVisible ? undefined : -1}
                       className="group flex h-24 w-full flex-col items-center justify-center gap-1.5 rounded-2xl border border-border bg-white/40 px-4 py-4 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground/20 hover:bg-surface/70 active:scale-95 sm:h-auto sm:aspect-[5/3] md:aspect-square md:p-5 [@media(max-height:500px)]:h-16! [@media(max-height:500px)]:aspect-auto! [@media(max-height:500px)]:py-2!"
                     >
                       <Icon
