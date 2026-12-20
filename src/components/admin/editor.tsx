@@ -43,6 +43,15 @@ function initial(schema: z.ZodType, name: string): unknown {
   return name === "id" ? crypto.randomUUID() : name === "slug" ? "project-" + crypto.randomUUID().slice(0, 8) : "";
 }
 
+function revealCreationField(field: HTMLElement) {
+  field.focus({ preventScroll: true });
+  const toolbar = field.closest("[data-cms-editor]")?.querySelector("[data-cms-toolbar]")?.getBoundingClientRect();
+  const bounds = field.getBoundingClientRect();
+  if (bounds.top < (toolbar?.bottom ?? 0) || bounds.bottom > window.innerHeight) {
+    window.scrollBy({ top: bounds.top - (toolbar?.height ?? 0) - 16, behavior: "instant" });
+  }
+}
+
 function Collection({ schema, name, value, change, visual }: FieldProps & { schema: z.ZodArray; visual?: PreviewKind }) {
   const items = Array.isArray(value) ? value : [];
   const collectionId = useId();
@@ -51,6 +60,7 @@ function Collection({ schema, name, value, change, visual }: FieldProps & { sche
   const [announcement, setAnnouncement] = useState("");
   const itemSchema = schema.element as z.ZodType;
   const [selected, setSelected] = useState<string>();
+  const newEntry = useRef<string | null>(null);
   const index = keys.indexOf(selected ?? "");
   const [group, setGroup] = useState("Basics");
   const projectFields: Record<string, string[]> = {
@@ -61,6 +71,11 @@ function Collection({ schema, name, value, change, visual }: FieldProps & { sche
     Architecture: ["overview", "features", "architecture", "methodology"],
   };
   const updateItem = (next: unknown) => change(items.map((item, position) => position === index ? next : item));
+  function revealNewEntry(element: HTMLElement | null, key: string | undefined) {
+    if (!element || newEntry.current !== key) return;
+    newEntry.current = null;
+    revealCreationField(element);
+  }
   function move(from: number, to: number) {
     if (from === to || from < 0 || to < 0 || to >= items.length || from >= items.length) return;
     const next = [...items];
@@ -75,7 +90,7 @@ function Collection({ schema, name, value, change, visual }: FieldProps & { sche
   }
   if (visual && index >= 0) return <div className="grid gap-4">
     <button type="button" className="cms-button justify-self-start" onClick={() => setSelected(undefined)}>Back to {label(name).toLowerCase()}</button>
-    <h2 className="font-display text-xl font-semibold">{entryTitle(items[index], index)}</h2>
+    <h2 ref={element => revealNewEntry(element, selected)} tabIndex={-1} className="font-display text-xl font-semibold">{entryTitle(items[index], index)}</h2>
     <PreviewFrame kind={visual} value={items[index]}>
       {visual === "projects" && <div className="flex flex-wrap gap-2" aria-label="Project fields">
         {Object.keys(projectFields).map(value => <button className="cms-button aria-pressed:bg-[#eee9f8]" type="button" key={value} aria-pressed={group === value} onClick={() => setGroup(value)}>{value}</button>)}
@@ -90,8 +105,17 @@ function Collection({ schema, name, value, change, visual }: FieldProps & { sche
     </PreviewFrame>
   </div>;
   return (
-    <fieldset className="min-w-0 space-y-3">
-      <legend className="mb-2 font-semibold">{label(name)} <span className="text-sm font-normal text-muted-foreground">({items.length})</span></legend>
+    <fieldset className="min-w-0 space-y-3" aria-labelledby={collectionId}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span id={collectionId} className="font-semibold">{label(name)} <span className="text-sm font-normal text-muted-foreground">({items.length})</span></span>
+        <button type="button" className={button + " ml-auto"} onClick={() => {
+          const key = crypto.randomUUID();
+          newEntry.current = key;
+          setKeys([...keys, key]);
+          if (visual) { setGroup("Basics"); setSelected(key); }
+          change([...items, initial(itemSchema, "item")]);
+        }}><Plus size={15} /> Add item</button>
+      </div>
       <p className="sr-only" aria-live="polite">{announcement}</p>
       <div className={visual && visual !== "skills" ? "grid gap-4 sm:grid-cols-2 xl:grid-cols-3" : "grid gap-2"}>
         {items.map((item, index) => {
@@ -127,7 +151,8 @@ function Collection({ schema, name, value, change, visual }: FieldProps & { sche
               </div>
             </article>;
           }
-          return <div key={keys[index]} className="grid gap-2 rounded-lg border border-border bg-background p-3" {...drop}>
+          return <div key={keys[index]} ref={element => revealNewEntry(element, keys[index])}
+            tabIndex={-1} className="grid gap-2 rounded-lg border border-border bg-background p-3" {...drop}>
             <Field schema={itemSchema} name="item" value={item} change={next => change(items.map((entry, position) => position === index ? next : entry))} />
             <div className="flex flex-wrap gap-2">{ordering}
               <button type="button" className={button} onClick={() => {
@@ -138,12 +163,6 @@ function Collection({ schema, name, value, change, visual }: FieldProps & { sche
           </div>;
         })}
       </div>
-      <button type="button" className={button} onClick={() => {
-        const key = crypto.randomUUID();
-        setKeys([...keys, key]);
-        if (visual) { setGroup("Basics"); setSelected(key); }
-        change([...items, initial(itemSchema, "item")]);
-      }}><Plus size={15} /> Add item</button>
     </fieldset>
   );
 }
@@ -382,8 +401,8 @@ export function Editor({ section, initialValue, revision, published }: {
     dirty ? "Unsaved changes" : expected === published ? "Published" : "Draft saved";
   const issue = dirty && !checked.success ? checked.error.issues[0] : undefined;
 
-  return <section className="grid min-w-0 gap-4">
-    <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background p-3">
+  return <section className="grid min-w-0 gap-4" data-cms-editor>
+    <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background p-3" data-cms-toolbar>
       <p role="status" className="text-sm font-medium">{status}</p>
       <div className="flex flex-wrap items-center gap-2">
         {!revision && <Link className="cms-button" href="/admin/settings">Open recovery</Link>}

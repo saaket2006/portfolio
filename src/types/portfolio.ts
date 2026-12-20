@@ -9,6 +9,8 @@ export interface ProfileBentoBlock {
 export interface Profile {
   name: string;
   title: string;
+  headline?: string;
+  introduction?: string;
   me?: {
     sectionLabel: string;
     headline: string;

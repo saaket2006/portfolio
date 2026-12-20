@@ -203,20 +203,6 @@ export function ProjectDetail({ project }: ProjectDetailProps) {
           </div>
         </section>
       )}
-
-      {/* Bottom Case Study Navigation */}
-      <div className="border-t border-border pt-8">
-        <Link
-          href="/projects"
-          className="group inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-xs font-medium text-foreground transition-colors hover:border-foreground/30 hover:bg-surface sm:min-h-0"
-        >
-          <ArrowLeft
-            aria-hidden="true"
-            className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-foreground"
-          />
-          <span>Back to Projects</span>
-        </Link>
-      </div>
     </article>
   );
 }

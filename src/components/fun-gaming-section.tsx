@@ -11,7 +11,7 @@ interface FunGamingSectionProps {
 }
 
 export function FunGamingSection({ games, steamUrl }: FunGamingSectionProps) {
-  const { scrollerRef, scrollByAmount } = useFunCarousel();
+  const { scrollerRef, scrollByAmount, canPrev, canNext } = useFunCarousel();
 
   return (
     <section
@@ -34,7 +34,7 @@ export function FunGamingSection({ games, steamUrl }: FunGamingSectionProps) {
         </div>
 
         <div className="flex items-center gap-2">
-          <FunCarouselControls label="games" scrollByAmount={scrollByAmount} />
+          <FunCarouselControls label="games" scrollByAmount={scrollByAmount} canPrev={canPrev} canNext={canNext} />
 
           <a
             href={steamUrl}

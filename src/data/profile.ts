@@ -1,8 +1,15 @@
 import type { Profile } from "@/types/portfolio";
 
+export const DEFAULT_HOME_HEADLINE = "Curiosity, Code & Intelligence";
+export const DEFAULT_HOME_INTRODUCTION =
+  "Combining AI, thoughtful engineering, and experimentation to build meaningful software.";
+export const DEFAULT_HOME_ROLE = "AI & Software Engineer";
+
 export const profile: Profile = {
   name: "Saaket Baldawa",
-  title: "AI & Software Developer",
+  title: DEFAULT_HOME_ROLE,
+  headline: DEFAULT_HOME_HEADLINE,
+  introduction: DEFAULT_HOME_INTRODUCTION,
   me: {
     sectionLabel: "01 / THE PERSON BEHIND THE SCREEN",
     headline: "Curious by nature. Builder by choice.",

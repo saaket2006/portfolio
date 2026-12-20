@@ -11,6 +11,11 @@ import {
   useState,
 } from "react";
 import { PORTFOLIO_EASE } from "@/lib/motion";
+import {
+  DEFAULT_HOME_HEADLINE,
+  DEFAULT_HOME_INTRODUCTION,
+  DEFAULT_HOME_ROLE,
+} from "@/data/profile";
 import type { NavItem, Profile } from "@/types/portfolio";
 import { AvatarStage } from "./avatar-stage";
 import { FluidCursor } from "./fluid-cursor";
@@ -26,12 +31,6 @@ interface HomeExperienceProps {
 }
 
 type SequenceStage = "checking" | "opening" | "moving" | "interactive";
-
-interface FlipOffset {
-  x: number;
-  y: number;
-  scale: number;
-}
 
 const NAV_ICONS: Record<string, typeof User> = {
   "/me": User,
@@ -49,6 +48,28 @@ const NAV_ACCENTS: Record<string, string> = {
   "/contact": "text-[#C19433]",
 };
 
+function renderIntroduction(text: string) {
+  const parts = text.split(/(\bAI\b|\bsoftware architecture\b)/gi);
+  return parts.map((part, index) => {
+    const lower = part.toLowerCase();
+    if (lower === "ai") {
+      return (
+        <span key={index} className="font-medium text-accent">
+          {part}
+        </span>
+      );
+    }
+    if (lower === "software architecture") {
+      return (
+        <span key={index} className="font-medium text-foreground">
+          {part}
+        </span>
+      );
+    }
+    return part;
+  });
+}
+
 export function HomeExperience({
   profile,
   navigationItems,
@@ -56,13 +77,7 @@ export function HomeExperience({
   const [stage, setStage] = useState<SequenceStage>("checking");
   const [elementsVisible, setElementsVisible] = useState(false);
   const [skipped, setSkipped] = useState(false);
-  const [flipOffset, setFlipOffset] = useState<FlipOffset>({
-    x: 0,
-    y: 0,
-    scale: 1,
-  });
 
-  const headingRef = useRef<HTMLHeadingElement | null>(null);
   const timersRef = useRef<number[]>([]);
   const prefersReducedMotion = useReducedMotion();
 
@@ -113,19 +128,9 @@ export function HomeExperience({
       return () => window.cancelAnimationFrame(frame);
     }
 
-    const el = headingRef.current;
-    if (el) {
-      const rect = el.getBoundingClientRect();
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      const x = vw / 2 - (rect.left + rect.width / 2);
-      const y = vh / 2 - (rect.top + rect.height / 2);
-      const maxScaleForWidth = (vw - 48) / Math.max(rect.width, 1);
-      const scale = Math.max(0.85, Math.min(1.16, maxScaleForWidth));
-      setFlipOffset({ x, y, scale });
-    }
-
-    setStage("opening");
+    const openingFrame = window.requestAnimationFrame(() => {
+      setStage("opening");
+    });
 
     const moveTimer = window.setTimeout(() => {
       setStage("moving");
@@ -143,6 +148,7 @@ export function HomeExperience({
     timersRef.current = [moveTimer, revealTimer, interactiveTimer];
 
     return () => {
+      window.cancelAnimationFrame(openingFrame);
       clearTimers();
     };
   }, [clearTimers, markSeen]);
@@ -176,15 +182,17 @@ export function HomeExperience({
   }, [skipIntro, stage]);
 
   const sectionLinks = navigationItems.filter((item) => item.href !== "/");
-  const isAtCenter = stage === "opening";
   const showBackdrop = stage !== "interactive";
+  const headline = profile.headline?.trim() || DEFAULT_HOME_HEADLINE;
+  const introduction = profile.introduction?.trim() || DEFAULT_HOME_INTRODUCTION;
+  const role = profile.title?.trim() || DEFAULT_HOME_ROLE;
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-background px-4 py-10 text-foreground md:py-16 [@media(max-height:500px)]:py-3!">
+      <div className="relative flex min-h-dvh flex-col items-center justify-center overflow-x-clip bg-background px-4 py-10 text-foreground md:py-14 [@media(max-height:500px)]:py-3!">
         {stage === "interactive" && <FluidCursor />}
 
-        {/* White opening backdrop sitting behind the persistent heading (z-40 < z-50) */}
+        {/* Full-screen opening wordmark overlay (z-40 backdrop + z-50 wordmark) */}
         {showBackdrop && (
           <div
             role={stage === "opening" ? "button" : undefined}
@@ -195,110 +203,144 @@ export function HomeExperience({
                 : undefined
             }
             onClick={stage === "opening" ? skipIntro : undefined}
-            className={`fixed inset-0 z-40 bg-background transition-opacity duration-500 ease-out ${
+            className={`fixed inset-0 z-40 flex items-center justify-center bg-background transition-opacity duration-500 ease-out ${
               stage === "moving"
                 ? "pointer-events-none opacity-0"
                 : "cursor-pointer opacity-100"
             }`}
-          />
+          >
+            <motion.span
+              aria-hidden="true"
+              initial={false}
+              animate={
+                stage === "opening"
+                  ? { scale: 1, opacity: 1 }
+                  : { scale: 0.96, opacity: 0 }
+              }
+              transition={{
+                duration: skipped ? 0.3 : 0.55,
+                ease: PORTFOLIO_EASE,
+              }}
+              className="font-display relative inline-block whitespace-nowrap text-[clamp(1.85rem,8.5vw,2.5rem)] leading-[0.95] font-bold tracking-[-0.04em] text-foreground sm:text-5xl md:text-6xl"
+            >
+              <span
+                className={`stitch-wordmark-outline block select-none ${
+                  stage === "opening" ? "opacity-100" : "opacity-0"
+                }`}
+              >
+                {profile.name}
+              </span>
+              <span
+                className={`absolute inset-0 block ${
+                  skipped ? "text-foreground" : "stitch-wordmark-fill"
+                }`}
+              >
+                {profile.name}
+              </span>
+            </motion.span>
+          </div>
         )}
 
         <main
-          className={`relative flex w-full max-w-2xl flex-col items-center text-center ${
-            showBackdrop ? "z-50" : "z-10"
-          } ${!elementsVisible ? "pointer-events-none" : ""}`}
+          className={`relative z-10 flex w-full max-w-5xl flex-col items-center text-center ${
+            !elementsVisible ? "pointer-events-none" : ""
+          }`}
         >
-          {/* Identity lockup: single persistent <h1> shared between opening and homepage */}
-          <div className="mb-6 md:mb-8 [@media(max-height:500px)]:mb-2!">
+          {/* Top — Introduction */}
+          <div className="mb-2 max-w-4xl sm:mb-3 [@media(max-height:500px)]:mb-1.5!">
             <motion.h1
-              ref={headingRef}
-              initial={false}
-              animate={
-                isAtCenter
-                  ? {
-                      x: flipOffset.x,
-                      y: flipOffset.y,
-                      scale: flipOffset.scale,
-                      opacity: 1,
-                    }
-                  : {
-                      x: 0,
-                      y: 0,
-                      scale: 1,
-                      opacity: stage === "checking" ? 0 : 1,
-                    }
-              }
-              transition={
-                stage === "opening"
-                  ? { duration: 0 }
-                  : {
-                      duration: skipped ? 0.3 : 0.65,
-                      ease: PORTFOLIO_EASE,
-                    }
-              }
-              className={`font-display relative inline-block text-[clamp(1.85rem,8.5vw,2.25rem)] leading-[0.95] font-bold tracking-[-0.04em] text-foreground sm:whitespace-nowrap sm:text-5xl md:text-6xl [@media(max-height:500px)]:text-3xl! ${
-                showBackdrop ? "z-50" : "z-10"
-              }`}
-            >
-              {stage === "interactive" ? (
-                profile.name
-              ) : (
-                <>
-                  <span
-                    aria-hidden="true"
-                    className={`stitch-wordmark-outline block select-none ${
-                      stage === "opening" ? "opacity-100" : "opacity-0"
-                    }`}
-                  >
-                    {profile.name}
-                  </span>
-                  <span
-                    className={`absolute inset-0 block ${
-                      skipped
-                        ? "text-foreground"
-                        : "stitch-wordmark-fill"
-                    }`}
-                  >
-                    {profile.name}
-                  </span>
-                </>
-              )}
-            </motion.h1>
-
-            <motion.p
               aria-hidden={!elementsVisible}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
               animate={
                 elementsVisible
                   ? { opacity: 1, y: 0 }
                   : prefersReducedMotion
                     ? { opacity: 1 }
-                    : { opacity: 0, y: 10 }
+                    : { opacity: 0, y: 12 }
               }
-              transition={{
-                duration: 0.45,
-                ease: PORTFOLIO_EASE,
-              }}
-              className="mt-2 text-base font-medium text-muted-foreground sm:text-lg [@media(max-height:500px)]:mt-1! [@media(max-height:500px)]:text-sm!"
+              transition={{ duration: 0.45, ease: PORTFOLIO_EASE }}
+              className="font-display text-3xl font-bold tracking-[-0.03em] text-foreground sm:text-4xl md:text-[3rem] md:leading-[1.1] [@media(max-height:500px)]:text-2xl!"
             >
-              {profile.title}
+              {headline}
+            </motion.h1>
+
+            <motion.p
+              aria-hidden={!elementsVisible}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+              animate={
+                elementsVisible
+                  ? { opacity: 1, y: 0 }
+                  : prefersReducedMotion
+                    ? { opacity: 1 }
+                    : { opacity: 0, y: 8 }
+              }
+              transition={{ duration: 0.45, delay: 0.05, ease: PORTFOLIO_EASE }}
+              className="mx-auto mt-2.5 text-base leading-relaxed font-medium text-muted-foreground sm:text-lg md:text-[1.25rem] md:whitespace-nowrap [@media(max-height:500px)]:hidden"
+            >
+              {renderIntroduction(introduction)}
+            </motion.p>
+
+            <motion.p
+              aria-hidden={!elementsVisible}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+              animate={
+                elementsVisible
+                  ? { opacity: 1, y: 0 }
+                  : prefersReducedMotion
+                    ? { opacity: 1 }
+                    : { opacity: 0, y: 8 }
+              }
+              transition={{ duration: 0.45, delay: 0.09, ease: PORTFOLIO_EASE }}
+              className="mt-2 text-[13px] font-medium tracking-[0.04em] text-muted-foreground sm:text-sm [@media(max-height:500px)]:mt-1!"
+            >
+              {role}
             </motion.p>
           </div>
 
-          {/* Centered stationary avatar */}
-          <div
+          {/* Middle — Full-viewport serif background wordmark with centered 3D avatar layered in front */}
+          <motion.div
             aria-hidden={!elementsVisible}
-            className="relative h-56 w-52 sm:h-68 sm:w-64 md:h-72 md:w-72 [@media(max-height:500px)]:h-28! [@media(max-height:500px)]:w-28!"
+            initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.98 }}
+            animate={
+              elementsVisible
+                ? { opacity: 1, scale: 1 }
+                : prefersReducedMotion
+                  ? { opacity: 1 }
+                  : { opacity: 0, scale: 0.98 }
+            }
+            transition={{ duration: 0.5, ease: PORTFOLIO_EASE }}
+            style={{
+              ["--avatar-w" as string]: "clamp(8.5rem, 22vw, 17rem)",
+              ["--avatar-h" as string]: "calc(var(--avatar-w) * 1.0588)",
+              ["--wordmark-size" as string]: "clamp(1.35rem, 8.8vw, 18rem)",
+              ["--wordmark-gap" as string]: "calc(var(--avatar-w) * 0.34)",
+            }}
+            className="relative flex w-full items-center justify-center py-2 sm:py-3"
           >
-            <AvatarStage name={profile.name} active={elementsVisible} />
-          </div>
+            <div
+              aria-hidden="true"
+              style={{ fontSize: "var(--wordmark-size)" }}
+              className="font-serif pointer-events-none absolute top-1/2 left-1/2 z-0 grid w-screen -translate-x-1/2 -translate-y-1/2 grid-cols-[1fr_auto_1fr] items-baseline select-none overflow-hidden px-[1.5vw] whitespace-nowrap leading-none font-bold uppercase text-foreground/[0.15]"
+            >
+              <span style={{ fontSize: "1.04em" }} className="justify-self-end tracking-[0.11em]">SAAKET</span>
+              <span style={{ width: "var(--wordmark-gap)" }} />
+              <span className="justify-self-start tracking-[-0.015em]">BALDAWA</span>
+            </div>
 
-          {/* 5-tile navigation grid */}
+            <div
+              style={{ width: "var(--avatar-w)", height: "var(--avatar-h)" }}
+              className="relative z-10 shrink-0 [@media(max-height:500px)]:h-24! [@media(max-height:500px)]:w-24!"
+            >
+              <AvatarStage name={profile.name} active={elementsVisible} />
+            </div>
+          </motion.div>
+
+          {/* Bottom — 5-tile navigation grid (preserved) */}
           <nav
             aria-label="Primary portfolio sections"
             aria-hidden={!elementsVisible}
             inert={!elementsVisible}
-            className={`mt-6 w-full max-w-2xl [@media(max-height:500px)]:mt-3! ${
+            className={`mt-5 w-full max-w-2xl sm:mt-6 [@media(max-height:500px)]:mt-3! ${
               !elementsVisible ? "pointer-events-none" : ""
             }`}
           >

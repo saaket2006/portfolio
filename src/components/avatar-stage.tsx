@@ -40,6 +40,10 @@ export function AvatarStage({ name, active }: AvatarStageProps) {
           fill
           priority
           sizes="(max-width: 640px) 340px, (max-width: 1024px) 440px, 500px"
+          style={{
+            maskImage: "linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%)",
+            WebkitMaskImage: "linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%)",
+          }}
           className="object-contain object-bottom drop-shadow-[0_18px_36px_rgba(9,9,11,0.08)] select-none"
         />
       </motion.div>

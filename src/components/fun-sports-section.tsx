@@ -18,7 +18,7 @@ export function FunSportsSection({
   followedSports,
   activities,
 }: FunSportsSectionProps) {
-  const { scrollerRef, scrollByAmount } = useFunCarousel();
+  const { scrollerRef, scrollByAmount, canPrev, canNext } = useFunCarousel();
 
   return (
     <section
@@ -56,7 +56,7 @@ export function FunSportsSection({
             What keeps me active
           </h3>
           <div className="flex items-center gap-2">
-            <FunCarouselControls label="physical activities" scrollByAmount={scrollByAmount} />
+            <FunCarouselControls label="physical activities" scrollByAmount={scrollByAmount} canPrev={canPrev} canNext={canNext} />
           </div>
         </div>
 

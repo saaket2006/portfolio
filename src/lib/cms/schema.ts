@@ -12,7 +12,7 @@ const fit = z.enum(["contain", "cover"]).optional();
 const color = z.string().regex(/^(?:#[\da-fA-F]{3,8}|rgba?\([\d., ]{1,42}\))$/);
 const block = z.object({ id, eyebrow: text, heading: text, body: text, highlights: list(text).optional() });
 const profile = z.object({
-  name: text, title: text, me: z.object({
+  name: text, title: text, headline: text.optional(), introduction: text.optional(), me: z.object({
     sectionLabel: text, headline: text, introParagraphs: list(text),
     portrait: z.object({ src: media, alt: text, width: z.number().int().positive().max(16000), height: z.number().int().positive().max(16000) }),
     journey: block, drives: block, approach: block, beyondCode: block,

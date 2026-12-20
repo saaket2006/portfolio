@@ -9,6 +9,7 @@ import { SkillCategoryBlock } from "@/components/skill-category-block";
 import { FunGameCard } from "@/components/fun-game-card";
 import { FunMediaCard } from "@/components/fun-media-card";
 import { ProfileBlock, ProfileIntro, ProfilePortrait } from "@/components/me-section";
+import { DEFAULT_HOME_HEADLINE, DEFAULT_HOME_INTRODUCTION } from "@/data/profile";
 import type { Portfolio } from "@/lib/cms/schema";
 import type { CertificateItem, FunGameItem, FunMediaItem, FunSportItem, Profile, ProfileBentoBlock, Project, SkillCategory } from "@/types/portfolio";
 import { FunActivityCard, FollowedSportCard } from "@/components/fun-sports-section";
@@ -47,7 +48,11 @@ export function LivePreview({ kind, value }: { kind: PreviewKind; value: unknown
   if (kind === "profile") {
     const profile = value as Profile;
     return <div className="grid gap-4">
-      <p className="text-sm font-medium">{profile.name}<span className="ml-2 text-muted-foreground">{profile.title}</span></p>
+      <div className="grid gap-1">
+        <p className="text-sm font-medium">{profile.name}<span className="ml-2 text-muted-foreground">{profile.title}</span></p>
+        <p className="font-display text-base font-bold tracking-tight text-foreground">{profile.headline?.trim() || DEFAULT_HOME_HEADLINE}</p>
+        <p className="max-w-lg text-xs leading-relaxed text-muted-foreground">{profile.introduction?.trim() || DEFAULT_HOME_INTRODUCTION}</p>
+      </div>
       {profile.me && <ProfileIntro profile={profile} />}
     </div>;
   }

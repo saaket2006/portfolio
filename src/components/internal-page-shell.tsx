@@ -67,9 +67,10 @@ export function InternalPageShell({
           <span>
             &copy; 2026 Saaket Baldawa &middot; Designed with curiosity.
           </span>
-          <BackToTopButton />
         </div>
       </footer>
+
+      <BackToTopButton />
     </div>
   );
 }

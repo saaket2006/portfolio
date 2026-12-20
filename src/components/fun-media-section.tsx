@@ -26,7 +26,7 @@ export function FunMediaSection({ movies, series }: FunMediaSectionProps) {
   const prefersReducedMotion = useReducedMotion();
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
-  const { scrollerRef, scrollByAmount } = useFunCarousel();
+  const { scrollerRef, scrollByAmount, canPrev, canNext } = useFunCarousel(activeTab);
   const items = activeTab === "movies" ? movies : series;
 
   const handleTabKeyDown = (
@@ -118,7 +118,7 @@ export function FunMediaSection({ movies, series }: FunMediaSectionProps) {
               );
             })}
           </div>
-          <FunCarouselControls label={activeTab} scrollByAmount={scrollByAmount} />
+          <FunCarouselControls label={activeTab} scrollByAmount={scrollByAmount} canPrev={canPrev} canNext={canNext} />
         </div>
       </div>
 
