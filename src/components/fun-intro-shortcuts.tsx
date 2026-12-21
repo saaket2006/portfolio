@@ -144,6 +144,7 @@ function InteractiveShortcutCard({ item }: { item: ShortcutItem }) {
   const handleClick = () => {
     const target = document.getElementById(item.targetId);
     if (!target) return;
+    target.querySelector<HTMLButtonElement>("button[aria-expanded]")?.focus({ preventScroll: true });
     target.scrollIntoView({
       behavior: prefersReducedMotion ? "auto" : "smooth",
       block: "start",
@@ -156,7 +157,7 @@ function InteractiveShortcutCard({ item }: { item: ShortcutItem }) {
       onClick={handleClick}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className={`group flex w-full cursor-pointer items-center gap-4 rounded-2xl border border-border bg-background p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:bg-surface/60 sm:p-5 ${item.accent}`}
+      className={`group flex w-full cursor-pointer items-center gap-4 rounded-2xl border border-border bg-background p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:bg-surface/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-5 ${item.accent}`}
     >
       <motion.div
         style={prefersReducedMotion ? undefined : { x: springX, y: springY }}

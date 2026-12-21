@@ -172,7 +172,7 @@ describe("publish and recovery", () => {
     const published = await readPublished();
     const [publishedProject] = published.projects;
     if (!publishedProject) throw new Error("Expected a published project.");
-    expect(projectMetadata(publishedProject, published.profile.name).description).toBe("Published project summary");
+    expect(projectMetadata(publishedProject).description).toBe("Published project summary");
     expect(homeMetadata(published).description).toBe("A revised portfolio description");
     const updated = await sitemap();
     expect(updated).toContainEqual({ url: "https://saaketbaldawa.com/projects/revised-project" });

@@ -5,23 +5,23 @@ import type { Project } from "@/types/portfolio";
 
 export const sectionSeo = {
   "/me": {
-    title: "About Saaket Baldawa | AI & Software Developer",
+    title: "About",
     description: "Meet Saaket Baldawa and learn how he approaches software development, experiments with large language models, and builds end-to-end applications.",
   },
   "/projects": {
-    title: "AI & Software Projects | Saaket Baldawa",
+    title: "Projects",
     description: "Explore Saaket Baldawa’s AI and software projects, including meeting intelligence, text classification, and forecasting, with architecture and source code.",
   },
   "/skills": {
-    title: "Technical Skills & Certifications | Saaket Baldawa",
+    title: "Skills",
     description: "Browse Saaket Baldawa’s technical skills and certifications across generative AI, machine learning, frontend and backend development, and cloud tooling.",
   },
   "/fun": {
-    title: "Games, Film & Sports | Saaket Baldawa",
+    title: "Fun",
     description: "Get to know Saaket Baldawa outside software development through his favorite games, films and series, sports, and other activities.",
   },
   "/contact": {
-    title: "Contact Saaket Baldawa | AI & Software Developer",
+    title: "Contact",
     description: "Get in touch with Saaket Baldawa about software development opportunities, AI projects, or collaborations. Find his email, profiles, and résumé.",
   },
 } as const;
@@ -61,8 +61,11 @@ function pageMetadata(path: string, title: string, description: string, image?: 
 }
 
 export function sectionMetadata(path: keyof typeof sectionSeo): Metadata {
-  const { title, description } = sectionSeo[path];
-  return pageMetadata(path, title, description);
+  return pageMetadata(path, sectionTitle(path), sectionSeo[path].description);
+}
+
+function sectionTitle(path: keyof typeof sectionSeo): string {
+  return `${sectionSeo[path].title} | ${siteConfig.name}`;
 }
 
 function snippet(value: string, max: number) {
@@ -74,11 +77,10 @@ function snippet(value: string, max: number) {
 }
 
 export function homeMetadata({ profile, settings }: Portfolio): Metadata {
-  const title = settings.seoTitle.trim() || `${profile.name} | ${profile.title}`;
   const description = settings.description === siteConfig.description
     ? `Explore ${profile.name}’s work as an AI and software developer, including project case studies, technical skills, and ways to get in touch.`
     : settings.description;
-  return pageMetadata("/", snippet(title, 80), snippet(description, 160));
+  return pageMetadata("/", siteConfig.title, snippet(description, 160));
 }
 
 export function projectDescription(project: Project) {
@@ -91,9 +93,6 @@ export function projectImage(project: Project) {
   return { url: canonicalUrl(image.src), alt: image.alt };
 }
 
-export function projectMetadata(project: Project, authorName: string): Metadata {
-  const title = project.title.length < 22 && project.subtitle.length <= 60
-    ? `${project.title}  -  ${project.subtitle}`
-    : `${project.title} | ${authorName}`;
-  return pageMetadata(projectPath(project.slug), snippet(title, 80), projectDescription(project), projectImage(project));
+export function projectMetadata(project: Project): Metadata {
+  return pageMetadata(projectPath(project.slug), sectionTitle("/projects"), projectDescription(project), projectImage(project));
 }

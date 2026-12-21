@@ -12,19 +12,18 @@ interface ProjectDetailPageProps {
 }
 
 const getProject = cache(async (slug: string) => {
-  const { projects, profile } = await readPublished();
+  const { projects } = await readPublished();
   const project = projects.find(item => item.slug === slug);
   if (!project) notFound();
-  return { project, authorName: profile.name };
+  return project;
 });
 
 export async function generateMetadata({ params }: ProjectDetailPageProps): Promise<Metadata> {
-  const { project, authorName } = await getProject((await params).slug);
-  return projectMetadata(project, authorName);
+  return projectMetadata(await getProject((await params).slug));
 }
 
 export default async function ProjectDetailPage({ params }: ProjectDetailPageProps) {
-  const { project } = await getProject((await params).slug);
+  const project = await getProject((await params).slug);
 
   return (
     <InternalPageShell activeHref="/projects">

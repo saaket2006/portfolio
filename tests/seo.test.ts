@@ -6,21 +6,30 @@ import { seedPortfolio } from "@/lib/cms/seed";
 import { canonicalUrl, homeMetadata, projectMetadata, projectPath, sectionMetadata } from "@/lib/seo";
 
 const portfolio = seedPortfolio();
+const publicTitles: Readonly<Record<string, string>> = {
+  "/": "Saaket Baldawa",
+  "/me": "About | Saaket Baldawa",
+  "/projects": "Projects | Saaket Baldawa",
+  "/skills": "Skills | Saaket Baldawa",
+  "/fun": "Fun | Saaket Baldawa",
+  "/contact": "Contact | Saaket Baldawa",
+};
 
 describe("public SEO metadata", () => {
   const pages = [
     ...navigationItems.map(({ href }) => [href, href === "/" ? homeMetadata(portfolio) : sectionMetadata(href)] as const),
-    ...portfolio.projects.map(project => [projectPath(project.slug), projectMetadata(project, portfolio.profile.name)] as const),
+    ...portfolio.projects.map(project => [projectPath(project.slug), projectMetadata(project)] as const),
   ];
 
-  it("uses distinct descriptions and titles and matching canonical and social tags", () => {
+  it("uses standardized titles, distinct descriptions, and matching canonical and social tags", () => {
     expect(new Set(pages.map(([, metadata]) => metadata.description)).size).toBe(pages.length);
-    expect(new Set(pages.map(([, metadata]) => JSON.stringify(metadata.title))).size).toBe(pages.length);
     for (const [path, metadata] of pages) {
       const url = path === "/" ? "https://saaketbaldawa.com" : `https://saaketbaldawa.com${path}`;
+      const title = publicTitles[path.startsWith("/projects/") ? "/projects" : path];
+      expect(metadata.title).toEqual({ absolute: title });
       expect(metadata.alternates?.canonical).toBe(url);
-      expect(metadata.openGraph).toMatchObject({ url, description: metadata.description });
-      expect(metadata.twitter).toMatchObject({ card: "summary_large_image", description: metadata.description });
+      expect(metadata.openGraph).toMatchObject({ url, title, description: metadata.description });
+      expect(metadata.twitter).toMatchObject({ card: "summary_large_image", title, description: metadata.description });
       expect(JSON.stringify(metadata)).not.toContain("localhost");
     }
   });
@@ -29,11 +38,11 @@ describe("public SEO metadata", () => {
     const [project] = portfolio.projects;
     if (!project) throw new Error("Expected a project fixture.");
     const fallback = { ...project, media: { type: "pipeline" as const, label: "Steps", steps: [] }, gallery: [] };
-    expect(projectMetadata(project, portfolio.profile.name).openGraph?.images).toEqual([
+    expect(projectMetadata(project).openGraph?.images).toEqual([
       expect.objectContaining({ url: expect.stringMatching(/^https:\/\/saaketbaldawa\.com\/api\/media\/[a-f0-9]{64}$/) }),
       expect.objectContaining({ url: canonicalUrl("/images/social/portfolio.png") }),
     ]);
-    expect(projectMetadata(fallback, portfolio.profile.name).twitter?.images).toEqual([
+    expect(projectMetadata(fallback).twitter?.images).toEqual([
       expect.objectContaining({ url: canonicalUrl("/images/social/portfolio.png") }),
     ]);
   });

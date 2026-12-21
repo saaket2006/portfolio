@@ -1,6 +1,7 @@
 "use client";
 
 import { MotionConfig, motion, useReducedMotion } from "motion/react";
+import { Clapperboard, Gamepad2, Trophy } from "lucide-react";
 import { PORTFOLIO_EASE } from "@/lib/motion";
 import type {
   FunActivityItem,
@@ -9,6 +10,7 @@ import type {
   FunSportItem,
 } from "@/types/portfolio";
 import { FunGamingSection } from "./fun-gaming-section";
+import { FunAccordion } from "./fun-accordion";
 import { FunIntroShortcuts } from "./fun-intro-shortcuts";
 import { FunMediaSection } from "./fun-media-section";
 import { FunSportsSection } from "./fun-sports-section";
@@ -34,7 +36,7 @@ export function FunSection({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="space-y-16">
+      <div className="space-y-10 sm:space-y-12">
         {/* Intro + Interactive Shortcuts */}
         <div>
           <motion.header
@@ -68,17 +70,35 @@ export function FunSection({
           </motion.div>
         </div>
 
-        {/* 1. Gaming */}
-        <FunGamingSection games={games} steamUrl={steamUrl} />
-
-        {/* 2. Movies & Series */}
-        <FunMediaSection movies={movies} series={series} />
-
-        {/* 3. Sports */}
-        <FunSportsSection
-          followedSports={followedSports}
-          activities={activities}
-        />
+        <div className="space-y-4 sm:space-y-6">
+          <FunAccordion
+            id="fun-gaming"
+            label="Gaming"
+            summary="My virtual worlds."
+            icon={Gamepad2}
+            labelClassName="text-accent"
+          >
+            <FunGamingSection games={games} steamUrl={steamUrl} />
+          </FunAccordion>
+          <FunAccordion
+            id="fun-media"
+            label="Movies & Series"
+            summary="One more episode."
+            icon={Clapperboard}
+            labelClassName="text-accent-secondary"
+          >
+            <FunMediaSection movies={movies} series={series} />
+          </FunAccordion>
+          <FunAccordion
+            id="fun-sports"
+            label="Sports"
+            summary="Beyond the screen."
+            icon={Trophy}
+            labelClassName="text-muted-foreground [&_svg]:text-accent"
+          >
+            <FunSportsSection followedSports={followedSports} activities={activities} />
+          </FunAccordion>
+        </div>
       </div>
     </MotionConfig>
   );

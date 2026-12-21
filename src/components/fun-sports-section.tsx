@@ -1,6 +1,5 @@
 "use client";
 
-import { Trophy } from "lucide-react";
 import Image from "next/image";
 import type {
   FunActivityItem,
@@ -21,24 +20,7 @@ export function FunSportsSection({
   const { scrollerRef, scrollByAmount, canPrev, canNext } = useFunCarousel();
 
   return (
-    <section
-      id="fun-sports"
-      aria-labelledby="sports-heading"
-      className="scroll-mt-20 space-y-10"
-    >
-      <div>
-        <p className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.12em] uppercase text-muted-foreground">
-          <Trophy aria-hidden="true" className="h-3.5 w-3.5 text-accent" />
-          <span>Sports</span>
-        </p>
-        <h2
-          id="sports-heading"
-          className="font-display mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
-        >
-          Beyond the screen.
-        </h2>
-      </div>
-
+    <div className="space-y-10">
       <div className="space-y-4">
         <h3 className="text-xs font-medium tracking-[0.12em] uppercase text-muted-foreground">
           What I follow
@@ -66,7 +48,7 @@ export function FunSportsSection({
           ))}
         </FunCarouselTrack>
       </div>
-    </section>
+    </div>
   );
 }
 

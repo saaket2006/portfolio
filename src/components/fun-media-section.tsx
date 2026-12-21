@@ -1,6 +1,5 @@
 "use client";
 
-import { Clapperboard } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useRef, useState } from "react";
 import { PORTFOLIO_EASE } from "@/lib/motion";
@@ -55,25 +54,8 @@ export function FunMediaSection({ movies, series }: FunMediaSectionProps) {
   };
 
   return (
-    <section
-      id="fun-media"
-      aria-labelledby="media-heading"
-      className="scroll-mt-20 space-y-6"
-    >
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.12em] uppercase text-accent-secondary">
-            <Clapperboard aria-hidden="true" className="h-3.5 w-3.5" />
-            <span>Movies &amp; Series</span>
-          </p>
-          <h2
-            id="media-heading"
-            className="font-display mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
-          >
-            One more episode.
-          </h2>
-        </div>
-
+    <div className="space-y-6">
+      <div className="flex justify-end">
         <div className="flex flex-wrap items-center gap-2">
           <div
             role="tablist"
@@ -152,6 +134,6 @@ export function FunMediaSection({ movies, series }: FunMediaSectionProps) {
           </motion.div>
         </AnimatePresence>
       </div>
-    </section>
+    </div>
   );
 }
