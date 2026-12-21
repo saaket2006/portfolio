@@ -6,6 +6,12 @@ import { seedPortfolio } from "@/lib/cms/seed";
 import { canonicalUrl, homeMetadata, projectMetadata, projectPath, sectionMetadata } from "@/lib/seo";
 
 const portfolio = seedPortfolio();
+const defaultSocialImage = expect.objectContaining({
+  url: canonicalUrl("/images/social/portfolio-social-v2.png"),
+  width: 1200,
+  height: 630,
+  alt: expect.stringContaining("Portrait of Saaket Baldawa"),
+});
 const publicTitles: Readonly<Record<string, string>> = {
   "/": "Saaket Baldawa",
   "/me": "About | Saaket Baldawa",
@@ -30,6 +36,10 @@ describe("public SEO metadata", () => {
       expect(metadata.alternates?.canonical).toBe(url);
       expect(metadata.openGraph).toMatchObject({ url, title, description: metadata.description });
       expect(metadata.twitter).toMatchObject({ card: "summary_large_image", title, description: metadata.description });
+      if (!path.startsWith("/projects/")) {
+        expect(metadata.openGraph?.images).toEqual([defaultSocialImage]);
+        expect(metadata.twitter?.images).toEqual([defaultSocialImage]);
+      }
       expect(JSON.stringify(metadata)).not.toContain("localhost");
     }
   });
@@ -40,10 +50,10 @@ describe("public SEO metadata", () => {
     const fallback = { ...project, media: { type: "pipeline" as const, label: "Steps", steps: [] }, gallery: [] };
     expect(projectMetadata(project).openGraph?.images).toEqual([
       expect.objectContaining({ url: expect.stringMatching(/^https:\/\/saaketbaldawa\.com\/api\/media\/[a-f0-9]{64}$/) }),
-      expect.objectContaining({ url: canonicalUrl("/images/social/portfolio.png") }),
+      defaultSocialImage,
     ]);
     expect(projectMetadata(fallback).twitter?.images).toEqual([
-      expect.objectContaining({ url: canonicalUrl("/images/social/portfolio.png") }),
+      defaultSocialImage,
     ]);
   });
 

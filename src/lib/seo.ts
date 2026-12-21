@@ -31,10 +31,11 @@ export const canonicalUrl = (path: string) => path === "/" ? siteConfig.url : ne
 export const projectPath = (slug: string) => `/projects/${encodeURIComponent(slug)}`;
 
 const defaultImage = {
-  url: canonicalUrl("/images/social/portfolio.png"),
+  url: canonicalUrl("/images/social/portfolio-social-v2.png"),
+  type: "image/png",
   width: 1200,
   height: 630,
-  alt: "Saaket Baldawa  -  AI & Software Developer",
+  alt: "Portrait of Saaket Baldawa, AI & Software Developer. Curiosity, Code & Intelligence. saaketbaldawa.com",
 };
 
 function pageMetadata(path: string, title: string, description: string, image?: { url: string; alt: string }): Metadata {
