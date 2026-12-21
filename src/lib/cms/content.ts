@@ -151,7 +151,7 @@ const cachedPublishedBundle = unstable_cache(async () => {
   const published = await readPublishedDocument();
   if (!published) throw new Error("No published portfolio exists in R2. Restore a draft in Settings and publish it.");
   return { content: published.value.content, media: published.value.media };
-}, ["portfolio-published-bundle-v3", process.env.CMS_PREFIX ?? ""], { tags: [publicTag], revalidate: 300 });
+}, ["portfolio-published-bundle-v5", process.env.CMS_PREFIX ?? ""], { tags: [publicTag], revalidate: 300 });
 
 async function getPublishedBundle() {
   if (inflightPublished) {

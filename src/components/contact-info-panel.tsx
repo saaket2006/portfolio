@@ -12,7 +12,6 @@ interface ContactInfoPanelProps {
     href: string;
   };
   opportunities: readonly string[];
-  onEmailCopied: () => void;
 }
 
 function SocialBrandIcon({ id }: { id: string }) {
@@ -51,7 +50,6 @@ export function ContactInfoPanel({
   socialLinks,
   resume,
   opportunities,
-  onEmailCopied,
 }: ContactInfoPanelProps) {
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">(
     "idle",
@@ -100,7 +98,6 @@ export function ContactInfoPanel({
       }
 
       setCopyState("copied");
-      onEmailCopied();
     } catch {
       setCopyState("failed");
     }

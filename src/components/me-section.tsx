@@ -97,15 +97,9 @@ export function MeSection({ profile, socialLinks, showWorkLinks }: MeSectionProp
             className="flex flex-col justify-between rounded-2xl border border-border bg-background p-6 transition-colors duration-200 hover:border-foreground/20 sm:p-7 lg:col-span-7"
           >
             <div>
-              <div className="flex items-center justify-between gap-4">
-                <p className="text-xs font-medium tracking-[0.12em] uppercase text-muted-foreground">
-                  {me.approach.eyebrow}
-                </p>
-                <span
-                  aria-hidden="true"
-                  className="h-1.5 w-8 rounded-full bg-accent/70"
-                />
-              </div>
+              <p className="text-xs font-medium tracking-[0.12em] uppercase text-muted-foreground">
+                {me.approach.eyebrow}
+              </p>
               <h2 className="font-display mt-2.5 text-2xl font-bold tracking-tight text-foreground">
                 {me.approach.heading}
               </h2>
@@ -259,11 +253,11 @@ export function ProfilePortrait({ portrait }: { portrait: NonNullable<Profile["m
         unoptimized={portrait.src.startsWith("/api/media/")}
         alt={portrait.alt}
         fill
-        priority
+        preload
         fetchPriority="high"
         decoding="sync"
         sizes="(max-width: 640px) 92vw, (max-width: 1024px) 448px, 42vw"
-        className="object-cover object-top"
+        className="object-cover object-[49%_top]"
       />
     </div>
   );

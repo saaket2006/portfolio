@@ -1,4 +1,4 @@
-# Saaket Baldawa — Portfolio
+# Saaket Baldawa  -  Portfolio
 
 > **Technical Foundation.** The project setup, routing skeleton, light-theme tokens, and data contracts are in place. Visual design, interactive avatar assets, and portfolio content will be implemented in the next phase.
 
@@ -77,11 +77,11 @@ npm run dev
 
 Available scripts:
 
-- `npm run dev` — Start the Next.js development server
-- `npm run build` — Build for production
-- `npm run start` — Start the production server
-- `npm run lint` — Run ESLint
-- `npm run typecheck` — Run TypeScript type checking
+- `npm run dev`  -  Start the Next.js development server
+- `npm run build`  -  Build for production
+- `npm run start`  -  Start the production server
+- `npm run lint`  -  Run ESLint
+- `npm run typecheck`  -  Run TypeScript type checking
 
 ## Status
 

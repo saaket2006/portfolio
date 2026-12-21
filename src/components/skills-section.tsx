@@ -54,16 +54,6 @@ export function SkillsSection({
             </h1>
             <p className="mt-3 text-base leading-relaxed text-muted-foreground">
               The technologies, tools and concepts behind what I build.
-              {projectExamples && (
-                <> See {projectExamples.map(({ href, label }, index) => (
-                  <span key={href}>
-                    {index > 0 && " and "}
-                    <Link className="underline underline-offset-4 hover:text-accent" href={href}>{label}</Link>
-                  </span>
-                ))}{projectExamples.length === 0 && (
-                  <Link className="underline underline-offset-4 hover:text-accent" href="/projects">the project case studies</Link>
-                )} for examples.</>
-              )}
             </p>
           </motion.header>
 

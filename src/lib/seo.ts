@@ -34,7 +34,7 @@ const defaultImage = {
   url: canonicalUrl("/images/social/portfolio.png"),
   width: 1200,
   height: 630,
-  alt: "Saaket Baldawa — AI & Software Developer",
+  alt: "Saaket Baldawa  -  AI & Software Developer",
 };
 
 function pageMetadata(path: string, title: string, description: string, image?: { url: string; alt: string }): Metadata {
@@ -93,7 +93,7 @@ export function projectImage(project: Project) {
 
 export function projectMetadata(project: Project, authorName: string): Metadata {
   const title = project.title.length < 22 && project.subtitle.length <= 60
-    ? `${project.title} — ${project.subtitle}`
+    ? `${project.title}  -  ${project.subtitle}`
     : `${project.title} | ${authorName}`;
   return pageMetadata(projectPath(project.slug), snippet(title, 80), projectDescription(project), projectImage(project));
 }

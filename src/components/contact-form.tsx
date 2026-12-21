@@ -8,7 +8,6 @@ interface ContactFormProps {
   submitLabel: string;
   successMessage: string;
   privacyNotice: string;
-  onSuccess: () => void;
 }
 
 interface FormValues {
@@ -75,7 +74,6 @@ export function ContactForm({
   submitLabel,
   successMessage,
   privacyNotice,
-  onSuccess,
 }: ContactFormProps) {
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -86,17 +84,17 @@ export function ContactForm({
 
   const handleChange =
     (field: keyof FormValues) =>
-    (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-      const nextValue = event.target.value;
-      setValues((prev) => ({ ...prev, [field]: nextValue }));
-      if (field !== "botcheck" && errors[field]) {
-        setErrors((prev) => ({ ...prev, [field]: undefined }));
-      }
-      if (status === "error") {
-        setStatus("idle");
-        setServerError("");
-      }
-    };
+      (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        const nextValue = event.target.value;
+        setValues((prev) => ({ ...prev, [field]: nextValue }));
+        if (field !== "botcheck" && errors[field]) {
+          setErrors((prev) => ({ ...prev, [field]: undefined }));
+        }
+        if (status === "error") {
+          setStatus("idle");
+          setServerError("");
+        }
+      };
 
   const submitForm = async () => {
     if (status === "submitting") return;
@@ -145,16 +143,15 @@ export function ContactForm({
 
       setValues(INITIAL_VALUES);
       setStatus("success");
-      onSuccess();
     } catch (error) {
       setStatus("error");
       if (error instanceof DOMException && error.name === "AbortError") {
         setServerError(
-          "Request timed out. Your input has been preserved—please try again.",
+          "Request timed out. Your input has been preserved - please try again.",
         );
       } else {
         setServerError(
-          "Network error while sending your message. Your input has been preserved—please try again.",
+          "Network error while sending your message. Your input has been preserved - please try again.",
         );
       }
     } finally {
@@ -208,9 +205,8 @@ export function ContactForm({
               onChange={handleChange("name")}
               aria-invalid={Boolean(errors.name)}
               aria-describedby={errors.name ? "contact-name-error" : undefined}
-              className={`${inputBase} ${
-                errors.name ? "border-red-500" : "border-border hover:border-foreground/30"
-              }`}
+              className={`${inputBase} ${errors.name ? "border-red-500" : "border-border hover:border-foreground/30"
+                }`}
             />
             {errors.name && (
               <p
@@ -242,11 +238,10 @@ export function ContactForm({
               aria-describedby={
                 errors.email ? "contact-email-error" : undefined
               }
-              className={`${inputBase} ${
-                errors.email
+              className={`${inputBase} ${errors.email
                   ? "border-red-500"
                   : "border-border hover:border-foreground/30"
-              }`}
+                }`}
             />
             {errors.email && (
               <p
@@ -279,11 +274,10 @@ export function ContactForm({
             aria-describedby={
               errors.subject ? "contact-subject-error" : undefined
             }
-            className={`${inputBase} ${
-              errors.subject
+            className={`${inputBase} ${errors.subject
                 ? "border-red-500"
                 : "border-border hover:border-foreground/30"
-            }`}
+              }`}
           />
           {errors.subject && (
             <p
@@ -315,39 +309,37 @@ export function ContactForm({
             aria-describedby={
               errors.message ? "contact-message-error" : undefined
             }
-            className={`${inputBase} resize-y ${
-              errors.message
+            className={`${inputBase} resize-y ${errors.message
                 ? "border-red-500"
                 : "border-border hover:border-foreground/30"
-            }`}
+              }`}
           />
           {(errors.message ||
             values.message.length >= MESSAGE_COUNTER_THRESHOLD) && (
-            <div className="mt-1 flex items-center justify-between gap-2">
-              {errors.message ? (
-                <p
-                  id="contact-message-error"
-                  className="text-xs text-red-600"
-                >
-                  {errors.message}
-                </p>
-              ) : (
-                <span />
-              )}
-              {values.message.length >= MESSAGE_COUNTER_THRESHOLD && (
-                <span
-                  aria-live="polite"
-                  className={`text-[11px] tabular-nums ${
-                    values.message.length >= MESSAGE_MAX_LENGTH
-                      ? "text-red-600"
-                      : "text-muted-foreground"
-                  }`}
-                >
-                  {values.message.length}/{MESSAGE_MAX_LENGTH}
-                </span>
-              )}
-            </div>
-          )}
+              <div className="mt-1 flex items-center justify-between gap-2">
+                {errors.message ? (
+                  <p
+                    id="contact-message-error"
+                    className="text-xs text-red-600"
+                  >
+                    {errors.message}
+                  </p>
+                ) : (
+                  <span />
+                )}
+                {values.message.length >= MESSAGE_COUNTER_THRESHOLD && (
+                  <span
+                    aria-live="polite"
+                    className={`text-[11px] tabular-nums ${values.message.length >= MESSAGE_MAX_LENGTH
+                        ? "text-red-600"
+                        : "text-muted-foreground"
+                      }`}
+                  >
+                    {values.message.length}/{MESSAGE_MAX_LENGTH}
+                  </span>
+                )}
+              </div>
+            )}
         </div>
 
         {/* Submission Status Announcements */}

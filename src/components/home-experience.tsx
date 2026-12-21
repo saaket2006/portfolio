@@ -18,6 +18,7 @@ import {
 } from "@/data/profile";
 import type { NavItem, Profile } from "@/types/portfolio";
 import { AvatarStage } from "./avatar-stage";
+import { resolveProfilePhoto } from "@/data/profile-photo";
 import { FluidCursor } from "./fluid-cursor";
 
 const INTRO_SESSION_KEY = "saaket-portfolio-intro-seen";
@@ -206,11 +207,10 @@ export function HomeExperience({
                 skipIntro();
               }
             }}
-            className={`fixed inset-0 z-40 flex items-center justify-center bg-background transition-opacity duration-500 ease-out ${
-              stage === "moving"
+            className={`fixed inset-0 z-40 flex items-center justify-center bg-background transition-opacity duration-500 ease-out ${stage === "moving"
                 ? "pointer-events-none opacity-0"
                 : "cursor-pointer opacity-100"
-            }`}
+              }`}
           >
             <motion.span
               aria-hidden="true"
@@ -227,16 +227,14 @@ export function HomeExperience({
               className="font-display relative inline-block whitespace-nowrap text-[clamp(1.85rem,8.5vw,2.5rem)] leading-[0.95] font-bold tracking-[-0.04em] text-foreground sm:text-5xl md:text-6xl"
             >
               <span
-                className={`stitch-wordmark-outline block select-none ${
-                  stage === "opening" ? "opacity-100" : "opacity-0"
-                }`}
+                className={`stitch-wordmark-outline block select-none ${stage === "opening" ? "opacity-100" : "opacity-0"
+                  }`}
               >
                 {profile.name}
               </span>
               <span
-                className={`absolute inset-0 block ${
-                  skipped ? "text-foreground" : "stitch-wordmark-fill"
-                }`}
+                className={`absolute inset-0 block ${skipped ? "text-foreground" : "stitch-wordmark-fill"
+                  }`}
               >
                 {profile.name}
               </span>
@@ -247,7 +245,7 @@ export function HomeExperience({
         <main
           className="relative z-10 flex w-full max-w-5xl flex-col items-center text-center"
         >
-          {/* Top — Introduction */}
+          {/* Top  -  Introduction */}
           <div className="mb-2 max-w-4xl sm:mb-3 [@media(max-height:500px)]:mb-1.5!">
             <motion.h1
               data-home-reveal
@@ -262,7 +260,7 @@ export function HomeExperience({
               transition={{ duration: 0.45, ease: PORTFOLIO_EASE }}
               className="font-display text-3xl font-bold tracking-[-0.03em] text-foreground sm:text-4xl md:text-[3rem] md:leading-[1.1] [@media(max-height:500px)]:text-2xl!"
             >
-              <span className="sr-only">{profile.name} — </span>
+              <span className="sr-only">{profile.name}  -  </span>
               {headline}
             </motion.h1>
 
@@ -277,7 +275,7 @@ export function HomeExperience({
                     : { opacity: 0, y: 8 }
               }
               transition={{ duration: 0.45, delay: 0.05, ease: PORTFOLIO_EASE }}
-              className="mx-auto mt-2.5 text-base leading-relaxed font-medium text-muted-foreground sm:text-lg md:text-[1.25rem] md:whitespace-nowrap [@media(max-height:500px)]:hidden"
+              className="mx-auto mt-2.5 text-base leading-relaxed font-medium text-muted-foreground sm:text-lg md:text-[1.25rem] [@media(max-height:500px)]:hidden"
             >
               {renderIntroduction(introduction)}
             </motion.p>
@@ -299,7 +297,7 @@ export function HomeExperience({
             </motion.p>
           </div>
 
-          {/* Middle — Full-viewport serif background wordmark with centered 3D avatar layered in front */}
+          {/* Full-viewport serif wordmark behind the portrait */}
           <motion.div
             data-home-reveal
             initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.98 }}
@@ -312,10 +310,9 @@ export function HomeExperience({
             }
             transition={{ duration: 0.5, ease: PORTFOLIO_EASE }}
             style={{
-              ["--avatar-w" as string]: "clamp(8.5rem, 22vw, 17rem)",
-              ["--avatar-h" as string]: "calc(var(--avatar-w) * 1.0588)",
+              ["--portrait-width" as string]: "clamp(11.25rem, 30vw, 15rem)",
               ["--wordmark-size" as string]: "clamp(1.35rem, 8.8vw, 18rem)",
-              ["--wordmark-gap" as string]: "calc(var(--avatar-w) * 0.34)",
+              ["--wordmark-gap" as string]: "calc(var(--portrait-width) * 0.34)",
             }}
             className="relative flex w-full items-center justify-center py-2 sm:py-3"
           >
@@ -329,15 +326,14 @@ export function HomeExperience({
               <span className="justify-self-start tracking-[-0.015em]">BALDAWA</span>
             </div>
 
-            <div
-              style={{ width: "var(--avatar-w)", height: "var(--avatar-h)" }}
-              className="relative z-10 shrink-0 [@media(max-height:500px)]:h-24! [@media(max-height:500px)]:w-24!"
-            >
-              <AvatarStage name={profile.name} active={elementsVisible} />
-            </div>
+            <AvatarStage
+              name={profile.name}
+              photo={resolveProfilePhoto(profile)}
+              active={elementsVisible}
+            />
           </motion.div>
 
-          {/* Bottom — 5-tile navigation grid (preserved) */}
+          {/* Bottom  -  5-tile navigation grid (preserved) */}
           <nav
             aria-label="Primary portfolio sections"
             onFocus={skipIntro}

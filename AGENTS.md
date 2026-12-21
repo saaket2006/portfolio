@@ -2,9 +2,9 @@
 
 ## This is NOT the Next.js you know
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+This version has breaking changes  -  APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+This block is written and re-added by `next dev`  -  verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
 
@@ -28,13 +28,13 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Directory Structure
 
-- `references/` — Local-only design references and raw source assets (gitignored; never expose in `public/` or import into production)
-- `public/` — Production-ready static assets served to visitors
-- `src/app/` — App Router pages, layouts, `globals.css`, and API route handlers
-- `src/components/` — Portfolio UI and reusable components
-- `src/config/` — Site metadata and centralized navigation config
-- `src/data/` — Structured static portfolio content
-- `src/types/` — Shared TypeScript data contracts
+- `references/`  -  Local-only design references and raw source assets (gitignored; never expose in `public/` or import into production)
+- `public/`  -  Production-ready static assets served to visitors
+- `src/app/`  -  App Router pages, layouts, `globals.css`, and API route handlers
+- `src/components/`  -  Portfolio UI and reusable components
+- `src/config/`  -  Site metadata and centralized navigation config
+- `src/data/`  -  Structured static portfolio content
+- `src/types/`  -  Shared TypeScript data contracts
 
 Create `src/hooks/`, `src/lib/`, or other specialized directories only when actual functionality requires them.
 

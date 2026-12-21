@@ -407,7 +407,7 @@ export const certifications: readonly CertificateItem[] = [
   },
   {
     id: "newvision-industrial-visit",
-    title: "Industrial Visit — NewVision Software",
+    title: "Industrial Visit  -  NewVision Software",
     issuer: "NewVision Software",
     issueDate: "May 7, 2025",
     credentialType: "Participation",

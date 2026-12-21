@@ -63,7 +63,7 @@ export default async function Preview({ params, searchParams }: {
       </dl>
       <HomeExperience profile={profile} navigationItems={links} />
     </>}
-    {section === "contact" && <ContactSection name={profile.name} {...settings.contact}
+    {section === "contact" && <ContactSection {...settings.contact}
       copyConfirmation={contactConfig.copyConfirmation} socialLinks={settings.socialLinks}
       resume={contactConfig.resume} opportunities={settings.contact.opportunities} form={contactConfig.form} />}
   </div>;

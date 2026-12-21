@@ -15,19 +15,19 @@ export const profile: Profile = {
     headline: "Curious by nature. Builder by choice.",
     introParagraphs: [
       "I specialize in building end-to-end applications powered by large language models, small language models, and autonomous multi-agent systems.",
-      "My work focuses on turning AI research and capabilities into practical, reliable software—spanning GPU-accelerated local pipelines, semantic search, and modern full-stack web platforms.",
+      "My work focuses on turning AI research and capabilities into practical, reliable software - spanning GPU-accelerated local pipelines, semantic search, and modern full-stack web platforms.",
     ],
     portrait: {
-      src: "/api/media/ba18dc6958c76df6a7ada7dfd25105e66e23a1e35c57d0347adc65e031018d8d",
-      alt: "Portrait of Saaket Baldawa in a grey blazer and light blue collared shirt",
-      width: 748,
-      height: 1328,
+      src: "/api/media/29b7557ec6c5b61c3ae69201315eccbbe3ae89185ca2f61131e9430f65030624",
+      alt: "Saaket Baldawa in a blue suit jacket and white shirt, standing in front of flowers",
+      width: 1980,
+      height: 1980,
     },
     journey: {
       id: "journey",
       eyebrow: "My Journey",
       heading: "Learning by building.",
-      body: "Across public repositories and ongoing open-source work, my growth has been driven by building, learning, and shipping in public—from early ML experiments and pull requests to multi-agent and full-stack AI systems.",
+      body: "Across public repositories and ongoing open-source work, my growth has been driven by building, learning, and shipping in public - from early ML experiments and pull requests to multi-agent and full-stack AI systems.",
       highlights: ["Open-source contributor", "Shipping in public"],
     },
     drives: {
@@ -41,7 +41,7 @@ export const profile: Profile = {
       id: "approach",
       eyebrow: "My Approach",
       heading: "Understand. Experiment. Build.",
-      body: "Every system starts with clear boundaries—structured schemas, zero test-set contamination, hybrid retrieval, or explicit abstention when evidence is insufficient—before wrapping the pipeline in a fast, usable interface.",
+      body: "Every system starts with clear boundaries - structured schemas, zero test-set contamination, hybrid retrieval, or explicit abstention when evidence is insufficient - before wrapping the pipeline in a fast, usable interface.",
       highlights: ["FastAPI & Python", "TypeScript & React", "Evaluated Pipelines"],
     },
     beyondCode: {

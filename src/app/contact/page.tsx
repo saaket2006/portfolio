@@ -8,11 +8,10 @@ import { sectionMetadata } from "@/lib/seo";
 export const metadata = sectionMetadata("/contact");
 
 export default async function ContactPage() {
-  const { profile, settings: { contact, socialLinks } } = await readPublished();
+  const { settings: { contact, socialLinks } } = await readPublished();
   return (
     <InternalPageShell activeHref="/contact">
       <ContactSection
-        name={profile.name}
         sectionLabel={contact.sectionLabel}
         heading={contact.heading}
         supportingText={contact.supportingText}

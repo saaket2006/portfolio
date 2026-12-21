@@ -38,7 +38,6 @@ export function ProjectsGrid({ projects, preview, revision, showSkillsLink }: Pr
           </h1>
           <p className="mt-3 text-base leading-relaxed text-muted-foreground">
             From ideas and experiments to working systems.
-              {showSkillsLink && (<> Explore the <Link className="underline underline-offset-4 hover:text-accent" href="/skills">technical skills</Link> behind this work.</>)}
           </p>
         </motion.header>
 

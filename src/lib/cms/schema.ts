@@ -11,10 +11,12 @@ const list = <T extends z.ZodType>(schema: T) => z.array(schema).max(256);
 const fit = z.enum(["contain", "cover"]).optional();
 const color = z.string().regex(/^(?:#[\da-fA-F]{3,8}|rgba?\([\d., ]{1,42}\))$/);
 const block = z.object({ id, eyebrow: text, heading: text, body: text, highlights: list(text).optional() });
+const portraitImage = z.object({ src: media, width: z.number().int().positive().max(16000), height: z.number().int().positive().max(16000) });
 const profile = z.object({
-  name: text, title: text, headline: text.optional(), introduction: text.optional(), me: z.object({
+  name: text, title: text, headline: text.optional(), introduction: text.optional(), portraitSrc: media.optional(),
+  homepagePortrait: portraitImage.optional(), me: z.object({
     sectionLabel: text, headline: text, introParagraphs: list(text),
-    portrait: z.object({ src: media, alt: text, width: z.number().int().positive().max(16000), height: z.number().int().positive().max(16000) }),
+    portrait: z.object({ src: media, alt: text, width: portraitImage.shape.width, height: portraitImage.shape.height }),
     journey: block, drives: block, approach: block, beyondCode: block,
   }).optional(),
 }) satisfies z.ZodType<Profile>;
@@ -88,6 +90,8 @@ export type Portfolio = z.infer<typeof portfolioSchema>;
 
 export function mapMedia(data: Portfolio, map: (value: string, kind: "image" | "pdf") => string): Portfolio {
   const copy = structuredClone(data);
+  if (copy.profile.homepagePortrait) copy.profile.homepagePortrait.src = map(copy.profile.homepagePortrait.src, "image");
+  if (copy.profile.portraitSrc) copy.profile.portraitSrc = map(copy.profile.portraitSrc, "image");
   if (copy.profile.me) copy.profile.me.portrait.src = map(copy.profile.me.portrait.src, "image");
   for (const project of copy.projects) {
     if (project.media.type === "image") project.media.src = map(project.media.src, "image");

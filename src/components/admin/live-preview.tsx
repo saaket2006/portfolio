@@ -24,8 +24,8 @@ export function LivePreview({ kind, value }: { kind: PreviewKind; value: unknown
   if (kind === "projects") {
     const input = value as Project;
     if (input.media.type === "image" && !input.media.src) return <p className="text-sm text-muted-foreground">Choose a project image to preview the card.</p>;
-    const image = (item: Extract<Project["media"], { type: "image" }>) => ({ ...item, src: previewPath(item.src || "/images/avatar/avatar.webp") });
-    const project = { ...input, media: input.media.type === "image" ? image(input.media) : input.media, gallery: input.gallery?.map(image) };
+    const image = (item: Extract<Project["media"], { type: "image" }>) => ({ ...item, src: previewPath(item.src) });
+    const project = { ...input, media: input.media.type === "image" ? image(input.media) : input.media, gallery: input.gallery?.filter(item => item.src).map(image) };
     return <div className="grid gap-4">
       <button type="button" className="cms-button justify-self-start" onClick={() => setDetail(!detail)}>{detail ? "Show card" : "Show project detail"}</button>
       {detail ? <ProjectDetail project={project} /> : <ProjectCard project={project} preview />}
@@ -35,7 +35,7 @@ export function LivePreview({ kind, value }: { kind: PreviewKind; value: unknown
   if (kind === "certificates") {
     const input = value as CertificateItem;
     if (!input.thumbnailUrl) return <p className="text-sm text-muted-foreground">Choose a certificate document or thumbnail to preview the card.</p>;
-    const certificate = { ...input, thumbnailUrl: previewPath(input.thumbnailUrl || "/images/avatar/avatar.webp"), documentUrl: previewPath(input.documentUrl) };
+    const certificate = { ...input, thumbnailUrl: previewPath(input.thumbnailUrl), documentUrl: previewPath(input.documentUrl) };
     return <div className="max-w-sm"><CertificateCard certificate={certificate} onView={() => setViewing(true)} />
       <CertificateViewer certificate={viewing ? certificate : null} onClose={() => setViewing(false)} />
     </div>;

@@ -61,10 +61,10 @@ export const projects: readonly Project[] = [
       },
     ],
     architecture: [
-      "1. Document Ingestion — Parses PDF and DOCX resumes via PyPDF2 and python-docx.",
-      "2. Skill Extraction — Extracts technical and soft skills using spaCy NER and regex heuristics.",
-      "3. Semantic Matching — Maps acronyms and aliases against a curated skill knowledge base.",
-      "4. Adaptive Scoring & XAI — Applies role-specific weights and outputs per-skill attribution and recommendations.",
+      "1. Document Ingestion  -  Parses PDF and DOCX resumes via PyPDF2 and python-docx.",
+      "2. Skill Extraction  -  Extracts technical and soft skills using spaCy NER and regex heuristics.",
+      "3. Semantic Matching  -  Maps acronyms and aliases against a curated skill knowledge base.",
+      "4. Adaptive Scoring & XAI  -  Applies role-specific weights and outputs per-skill attribution and recommendations.",
     ],
   },
   {
@@ -93,7 +93,7 @@ export const projects: readonly Project[] = [
     ],
     overview: {
       problem:
-        "Travelers juggle disconnected tools for destination research, weather checks, hotel/activity planning, and budget tracking—while AI planners often fabricate prices or availability.",
+        "Travelers juggle disconnected tools for destination research, weather checks, hotel/activity planning, and budget tracking - while AI planners often fabricate prices or availability.",
       solution:
         "Engineered a decoupled modular monolith with field-level provenance envelopes (VERIFIED, ESTIMATED, UNVERIFIED), real Open-Meteo weather integration, and explicit HTTP 503 degradation rather than synthetic fallbacks.",
     },
@@ -134,9 +134,9 @@ export const projects: readonly Project[] = [
       },
     ],
     architecture: [
-      "1. React + Vite Client — Editorial discovery interface communicating with the REST API on port 8081.",
-      "2. Spring Boot Modular Monolith — Handles domain validation, JWT auth, weather adapters, and itinerary budgeting.",
-      "3. Persistence & Infra — MySQL 8.0 with versioned Flyway migrations orchestrated via Docker Compose.",
+      "1. React + Vite Client  -  Editorial discovery interface communicating with the REST API on port 8081.",
+      "2. Spring Boot Modular Monolith  -  Handles domain validation, JWT auth, weather adapters, and itinerary budgeting.",
+      "3. Persistence & Infra  -  MySQL 8.0 with versioned Flyway migrations orchestrated via Docker Compose.",
     ],
   },
   {
@@ -213,10 +213,10 @@ export const projects: readonly Project[] = [
       },
     ],
     architecture: [
-      "1. Audio Ingestion — Faster-Whisper transcribes meeting audio locally on CUDA float16.",
-      "2. Parallel Agent Orchestration — Nine Google ADK agents decompose summaries, tasks, risks, and timelines.",
-      "3. Validation & Graph — Validator checks task accountability while NetworkX updates entity relationships.",
-      "4. Persistence & Export — SQLAlchemy/Alembic stores structured records and PyMuPDF generates PDF briefs.",
+      "1. Audio Ingestion  -  Faster-Whisper transcribes meeting audio locally on CUDA float16.",
+      "2. Parallel Agent Orchestration  -  Nine Google ADK agents decompose summaries, tasks, risks, and timelines.",
+      "3. Validation & Graph  -  Validator checks task accountability while NetworkX updates entity relationships.",
+      "4. Persistence & Export  -  SQLAlchemy/Alembic stores structured records and PyMuPDF generates PDF briefs.",
     ],
   },
   {
@@ -279,9 +279,9 @@ export const projects: readonly Project[] = [
       },
     ],
     architecture: [
-      "1. Retrieval — Atomic claims query Okapi BM25 + dense MiniLM embeddings, re-ranked by a cross-encoder.",
-      "2. Reasoning — DistilBERT-MNLI classifies evidence while temporal and conflict modules score contradictions.",
-      "3. Calibration & Abstention — Uncertainty estimator aggregates entropy, conflict, and retrieval deficit to decide or abstain.",
+      "1. Retrieval  -  Atomic claims query Okapi BM25 + dense MiniLM embeddings, re-ranked by a cross-encoder.",
+      "2. Reasoning  -  DistilBERT-MNLI classifies evidence while temporal and conflict modules score contradictions.",
+      "3. Calibration & Abstention  -  Uncertainty estimator aggregates entropy, conflict, and retrieval deficit to decide or abstain.",
     ],
     methodology: {
       summary:
@@ -319,7 +319,7 @@ export const projects: readonly Project[] = [
     },
     overview: {
       problem:
-        "Running large LLMs on every text sample is expensive, while lightweight encoders struggle on ambiguous edge cases—and careless tuning often leaks test distribution statistics.",
+        "Running large LLMs on every text sample is expensive, while lightweight encoders struggle on ambiguous edge cases - and careless tuning often leaks test distribution statistics.",
       solution:
         "Built an uncertainty-aware router calibrated strictly on validation splits that resolves confident cases with DistilBERT, escalates medium-entropy samples to a local LLM, and reserves human annotation for extreme uncertainty.",
     },
@@ -352,9 +352,9 @@ export const projects: readonly Project[] = [
       },
     ],
     architecture: [
-      "1. Tier 1 Encoder — DistilBERT classification head scores incoming samples and outputs calibrated probabilities.",
-      "2. Uncertainty Engine — Routes low-entropy samples directly, medium-entropy to Tier 2, and high-entropy to Tier 3.",
-      "3. Active Learning Loop — Incorporates newly resolved labels without touching the held-out test split.",
+      "1. Tier 1 Encoder  -  DistilBERT classification head scores incoming samples and outputs calibrated probabilities.",
+      "2. Uncertainty Engine  -  Routes low-entropy samples directly, medium-entropy to Tier 2, and high-entropy to Tier 3.",
+      "3. Active Learning Loop  -  Incorporates newly resolved labels without touching the held-out test split.",
     ],
     methodology: {
       summary:
@@ -424,9 +424,9 @@ export const projects: readonly Project[] = [
       },
     ],
     architecture: [
-      "1. Media Processing — FFmpeg extracts audio streams for CUDA float16 Faster-Whisper transcription.",
-      "2. Hybrid Agent — Summarizer maps transcripts into strict JSON intent and task schemas.",
-      "3. Client Delivery — Response mapper serves structured action matrices to the React 19 UI.",
+      "1. Media Processing  -  FFmpeg extracts audio streams for CUDA float16 Faster-Whisper transcription.",
+      "2. Hybrid Agent  -  Summarizer maps transcripts into strict JSON intent and task schemas.",
+      "3. Client Delivery  -  Response mapper serves structured action matrices to the React 19 UI.",
     ],
     methodology: {
       summary:
@@ -492,9 +492,9 @@ export const projects: readonly Project[] = [
       },
     ],
     architecture: [
-      "1. Retrieval — Fetches YouTube captions or extracts audio via yt-dlp + FFmpeg for local Whisper transcription.",
-      "2. Parallel Summarization — Formatter and chunk summarizers process 12k-char batches before final synthesis.",
-      "3. Validation & Q&A — Validator checks academic structure while the query agent answers follow-ups from session history.",
+      "1. Retrieval  -  Fetches YouTube captions or extracts audio via yt-dlp + FFmpeg for local Whisper transcription.",
+      "2. Parallel Summarization  -  Formatter and chunk summarizers process 12k-char batches before final synthesis.",
+      "3. Validation & Q&A  -  Validator checks academic structure while the query agent answers follow-ups from session history.",
     ],
   },
   {
@@ -555,9 +555,9 @@ export const projects: readonly Project[] = [
       },
     ],
     architecture: [
-      "1. Chronological Preparation — Shifts within-port delay targets (+6h) and enforces 70/10/20 time-ordered splits.",
-      "2. Modeling & Policy — Trains balanced Random Forest and calibrates operational threshold (0.40) on validation data.",
-      "3. Reporting & UI — Surfaces per-prediction situational explanations in Streamlit and exports technical PDFs.",
+      "1. Chronological Preparation  -  Shifts within-port delay targets (+6h) and enforces 70/10/20 time-ordered splits.",
+      "2. Modeling & Policy  -  Trains balanced Random Forest and calibrates operational threshold (0.40) on validation data.",
+      "3. Reporting & UI  -  Surfaces per-prediction situational explanations in Streamlit and exports technical PDFs.",
     ],
     methodology: {
       summary:

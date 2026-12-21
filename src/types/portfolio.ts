@@ -11,6 +11,12 @@ export interface Profile {
   title: string;
   headline?: string;
   introduction?: string;
+  portraitSrc?: string;
+  homepagePortrait?: {
+    src: string;
+    width: number;
+    height: number;
+  };
   me?: {
     sectionLabel: string;
     headline: string;
