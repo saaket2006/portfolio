@@ -1,11 +1,10 @@
 import { Suspense } from "react";
-import { GithubActivity, GithubActivityFallback } from "./github-activity";
 import { ArrowRight, ArrowUpRight, Brain, Cloud, Code2, Database, Layout, Server, Workflow } from "lucide-react";
 import Link from "next/link";
 import { DEFAULT_HOME_HEADLINE, DEFAULT_HOME_INTRODUCTION, DEFAULT_HOME_ROLE } from "@/data/profile";
-import { resolveProfilePhoto } from "@/data/profile-photo";
 import type { Profile, Project, SkillCategory, SocialLink } from "@/types/portfolio";
 import { ContactTerminal } from "./contact-terminal";
+import { GithubActivity, GithubActivityFallback } from "./github-activity";
 import { PortfolioFooter, PortfolioHeader } from "./portfolio-header";
 import { ProjectShowcase } from "./project-showcase";
 import { SignalPortrait } from "./signal-portrait";
@@ -22,9 +21,8 @@ interface HomeExperienceProps {
 }
 
 export function HomeExperience({ profile, socials, skillCategories, projects, contact, previewRevision }: HomeExperienceProps) {
-  const photo = resolveProfilePhoto(profile);
   const title = profile.title?.trim() || DEFAULT_HOME_ROLE;
-  const [firstName, ...surname] = profile.name.trim().split(/\s+/);
+  const [firstName = "", ...surname] = profile.name.trim().split(/\s+/);
   const me = profile.me;
   const route = (section: string) => previewRevision === undefined
     ? `/${section}`
@@ -41,7 +39,15 @@ export function HomeExperience({ profile, socials, skillCategories, projects, co
           <div className="portfolio-width signal-hero__grid">
             <div className="signal-hero__copy">
               <p className="signal-command" aria-hidden="true"><span>●</span> visitor@portfolio:~ <strong>$ whoami</strong><i /></p>
-              <h1>{firstName}{surname.length > 0 && <><br />{surname.join(" ")}</>}</h1>
+              <h1 aria-label={profile.name}>
+                {[firstName, surname.join(" ")].filter(Boolean).map((part, line) => (
+                  <span key={line} className="signal-name" aria-hidden="true">
+                    {Array.from(part).map((character, index) => (
+                      <span key={index} style={{ animationDelay: `${(index + line * 5) * 42}ms` }}>{character}</span>
+                    ))}
+                  </span>
+                ))}
+              </h1>
               <p className="signal-hero__role">{title}</p>
               <div className="signal-hero__intro"><p className="signal-hero__headline">{profile.headline?.trim() || DEFAULT_HOME_HEADLINE}</p><p>{profile.introduction?.trim() || DEFAULT_HOME_INTRODUCTION}</p></div>
               <div className="signal-hero__socials">{socials.map((social) => <a key={social.id} href={social.url}>{social.label} <ArrowUpRight size={13} aria-hidden="true" /></a>)}</div>
@@ -50,9 +56,23 @@ export function HomeExperience({ profile, socials, skillCategories, projects, co
                 <Link className="signal-button" href="#contact">Get in touch <ArrowUpRight size={16} aria-hidden="true" /></Link>
               </div>
             </div>
-            <div className="signal-hero__visual"><SignalPortrait photo={photo} name={profile.name} eager /></div>
+            <div className="signal-hero__visual"><SignalPortrait name={profile.name} /></div>
           </div>
-          {skills.length > 0 && <div className="signal-strip"><ul className="portfolio-width" aria-label="Featured technologies">{skills.map((skill, index) => <li key={`${skill}-${index}`}>{skill}</li>)}</ul></div>}
+          {skills.length > 0 && (
+            <div className="signal-strip">
+              <label className="signal-strip__pause">
+                <input type="checkbox" aria-label="Pause the technology ticker and portrait orbits" />
+                <span aria-hidden="true" />
+              </label>
+              <div className="signal-strip__track">
+                {[false, true].map((duplicate) => (
+                  <ul key={String(duplicate)} aria-hidden={duplicate} aria-label="Featured technologies">
+                    {skills.map((skill, index) => <li key={index}>{skill}</li>)}
+                  </ul>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
 
         <section id="about" className="signal-section portfolio-width">
@@ -74,16 +94,24 @@ export function HomeExperience({ profile, socials, skillCategories, projects, co
           <div className="portfolio-width">
             <h2>My technical <em>toolkit.</em></h2>
             <p className="signal-section__intro">The tools and technologies behind my projects.</p>
-            {skillCategories.length > 0 && <div className="signal-network">
+            {skillCategories.length > 0 && <div className="signal-network" id="toolkit">
               {[skillCategories.slice(0, count), skillCategories.slice(count)].map((branch, index) => (
                 <ul key={index} className={`signal-network__branch signal-network__branch--${index}`}>
                   {branch.map((category) => {
                     const Icon = skillIcons[category.icon];
-                    return <li key={category.id}><Link href={`${route("skills")}#skill-cat-${category.id}`}><Icon size={21} aria-hidden="true" /><span>{category.label}</span></Link></li>;
+                    return (
+                      <li key={category.id}>
+                        <Link href={`${route("skills")}#skill-cat-${category.id}`}>
+                          <Icon size={21} aria-hidden="true" />
+                          <span>{category.label}</span>
+                          <small>{category.items.slice(0, 3).join(" · ")}</small>
+                        </Link>
+                      </li>
+                    );
                   })}
                 </ul>
               ))}
-              <div className="signal-network__portrait"><SignalPortrait photo={photo} name={profile.name} /></div>
+              <div className="signal-network__portrait"><SignalPortrait name={profile.name} scatter /></div>
             </div>}
             <Link className="signal-button" href={route("skills")}>All skills and certifications <ArrowUpRight size={16} aria-hidden="true" /></Link>
           </div>
@@ -103,6 +131,7 @@ export function HomeExperience({ profile, socials, skillCategories, projects, co
         </section>
 
         <section id="after-hours" className="signal-section signal-afterhours">
+          <div className="signal-afterhours__field" aria-hidden="true" />
           <div className="portfolio-width">
             <h2>{me?.beyondCode.heading ?? "After hours"}</h2>
             {me && <p className="signal-section__intro">{me.beyondCode.body}</p>}

@@ -1,0 +1,335 @@
+/* The text rendering is also the static, script-free version of the portrait. */
+.signal-portrait { container-type: inline-size; }
+.signal-portrait pre {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: max-content;
+  height: max-content;
+  font: 700 1.18cqw/0.72 monospace;
+  color: #a4db63;
+  white-space: pre;
+  mask-image: linear-gradient(#000, #000 84%, transparent);
+}
+.signal-portrait :is(pre, canvas) { pointer-events: none; user-select: none; }
+.signal-portrait canvas { opacity: 0; }
+.signal-portrait canvas[data-rendered] { opacity: 1; }
+.signal-portrait:has(canvas[data-rendered]) pre { visibility: hidden; }
+/* Avoid flashing the completed face before hydration. The text comes back
+   if scripting is enabled but the canvas cannot start. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .signal-portrait:not(:has(canvas[data-rendered])) pre { animation: signal-static 2.2s steps(1, end); }
+}
+@keyframes signal-static { from { visibility: hidden; } to { visibility: visible; } }
+.signal-portrait__orbit { pointer-events: none; }
+.signal-portrait__orbit::after { border-color: #b8e88b40; }
+.signal-portrait__orbit::before { border-color: #c1ef7970; }
+.signal-name { display: block; }
+.signal-name > span { white-space: pre; }
+.portfolio-signal [id^="skill-cat-"] { scroll-margin-top: 8rem; }
+.signal-strip { position: relative; overflow: clip; }
+.signal-strip__track { display: flex; width: max-content; }
+.signal-strip ul { display: flex; justify-content: space-around; gap: 2rem; min-width: 100vw; padding: 1.125rem 1rem; }
+.signal-strip li { white-space: nowrap; }
+.signal-strip__pause { display: none; }
+.signal-cursor, .portfolio-rail { display: none; }
+
+.portfolio-header nav a::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+}
+.portfolio-header nav a:is(:hover, :focus-visible, [aria-current])::after { transform: scaleX(1); }
+.reading-progress { position: absolute; bottom: -1px; inset-inline: 0; height: 1px; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+@supports (animation-timeline: scroll()) {
+  .reading-progress { animation: signal-progress linear both; animation-timeline: scroll(root); }
+}
+@keyframes signal-progress { to { transform: scaleX(1); } }
+
+@media (min-width: 1100px) and (pointer: fine) {
+  .portfolio-rail {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    z-index: 20;
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .portfolio-rail::before {
+    content: "";
+    position: absolute;
+    inset: 1.375rem 50%;
+    width: 1px;
+    background: var(--border);
+  }
+  .portfolio-rail a { display: grid; place-items: center; position: relative; width: 2.5rem; height: 2.75rem; }
+  .portfolio-rail a::before {
+    content: "";
+    width: 0.4rem;
+    height: 0.65rem;
+    background: #5f774d;
+    border-radius: 80% 0;
+    rotate: -38deg;
+  }
+  .portfolio-rail a:is([aria-current], :hover, :focus-visible)::before { background: var(--accent); box-shadow: 0 0 8px #bdf37b82; }
+  .portfolio-rail span {
+    position: absolute;
+    right: 90%;
+    opacity: 0;
+    pointer-events: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 0.3rem;
+    padding: 0.35rem 0.55rem;
+    font: 0.72rem var(--font-mono);
+  }
+  .portfolio-rail a:is(:hover, :focus-visible) span { opacity: 1; }
+}
+
+.signal-network__branch a { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: 0 0.75rem; }
+.signal-network__branch a svg { grid-row: 1 / 3; align-self: center; }
+.signal-network__branch a small { grid-column: 2; color: var(--muted-foreground); font: 0.68rem/1.6 var(--font-mono); }
+.signal-network__branch a:is(:hover, :focus-visible) { border-color: var(--accent); }
+.signal-network__branch li:has(:is(a:hover, a:focus-visible))::after { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+.signal-network__branch:has(a:is(:hover, :focus-visible)) { border-color: var(--accent); }
+.signal-network__portrait { position: relative; }
+.signal-network__portrait::before, .signal-network__portrait::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 27%;
+  height: 12%;
+  border-block-end: 1px solid #61754c;
+  border-radius: 50%;
+}
+.signal-network__portrait::before { left: 0; rotate: 13deg; }
+.signal-network__portrait::after { right: 0; rotate: -13deg; }
+.signal-network:has(.signal-network__branch--0 a:is(:hover, :focus-visible)) .signal-network__portrait::before,
+.signal-network:has(.signal-network__branch--1 a:is(:hover, :focus-visible)) .signal-network__portrait::after {
+  border-color: var(--accent);
+  filter: drop-shadow(0 0 3px var(--accent));
+}
+@media (max-width: 760px) {
+  .signal-hero__grid { padding-top: 1.75rem; gap: 0.875rem; }
+  .signal-hero__socials { margin-block: 1rem; }
+  .signal-network__portrait::before, .signal-network__portrait::after { display: none; }
+  .signal-network__branch a { font-size: 0.8rem; gap: 0.3rem 0.45rem; height: 100%; }
+  .signal-network__branch a svg { grid-row: 1; }
+  .signal-network__branch a small { grid-column: 1 / -1; line-height: 1.35; }
+}
+@media (max-width: 400px) {
+  .signal-network__branch a { grid-template-columns: minmax(0, 1fr); }
+}
+
+.work-entry__visual { position: relative; display: block; min-width: 0; }
+.work-entry__visual:is(:hover, :focus-visible), .work-entry:focus-within .work-entry__visual { border-color: var(--accent); }
+.signal-afterhours { position: relative; isolation: isolate; overflow: clip; }
+.signal-afterhours__field {
+  position: absolute;
+  z-index: -1;
+  inset: -20% 0;
+  pointer-events: none;
+  background: radial-gradient(#bdf37b 1px, transparent 1.5px) 0 0 / 19px 27px;
+  mask-image: radial-gradient(ellipse 21rem 15rem at var(--spot-x, 50%) var(--spot-y, 50%), black, transparent);
+  opacity: 0.4;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(body > .portfolio-signal) { scroll-behavior: smooth; }
+  .portfolio-header nav a::after, .portfolio-rail a::before, .portfolio-rail span { transition: transform 230ms, opacity 160ms, background-color 160ms; }
+  .portfolio-rail a[aria-current]::before { transform: scale(1.3); }
+  .portfolio-rail span { transform: translateX(0.375rem); }
+  .portfolio-rail a:is(:hover, :focus-visible) span { transform: none; }
+  .signal-name > span { display: inline-block; animation: signal-letter 440ms cubic-bezier(.16,1,.3,1) backwards; }
+  .signal-hero__role, .signal-hero__intro, .signal-hero__socials, .signal-hero .signal-actions { animation: signal-lift 480ms ease-out 380ms backwards; }
+  .signal-hero .signal-actions { animation-delay: 480ms; }
+  .signal-command i { animation: signal-caret 920ms steps(1) 5; }
+  .signal-portrait[data-in-view] .signal-portrait__orbit { animation: signal-orbit 26s linear infinite; }
+  .signal-portrait[data-in-view] .signal-portrait__orbit::before { animation: signal-orbit 34s linear reverse infinite; }
+  .signal-network .signal-portrait[data-in-view] .signal-portrait__orbit,
+  .signal-network .signal-portrait[data-in-view] .signal-portrait__orbit::before { animation: signal-unfold 1.2s ease-out; }
+  .signal-strip__track { animation: signal-drift 50s linear infinite paused; }
+  .signal-strip[data-in-view]:not(:hover, :has(input:checked)) .signal-strip__track { animation-play-state: running; }
+  .signal-strip__pause {
+    position: absolute;
+    inset: 0 0 0 auto;
+    display: grid;
+    place-items: center;
+    z-index: 1;
+    width: 3rem;
+    color: var(--muted-foreground);
+    background: var(--background);
+    border-inline-start: 1px solid var(--border);
+  }
+  .signal-strip__pause input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; }
+  .signal-strip__pause span { width: 0.6rem; height: 0.8rem; border-inline: 3px solid; }
+  .signal-strip__pause:has(:checked) span { border: 0.4rem solid transparent; border-left: 0.65rem solid; translate: 0.25rem; }
+  .signal-strip__pause:focus-within { outline: 2px solid var(--accent); outline-offset: -4px; }
+  .signal-strip:has(input:checked) .signal-strip__track { animation: none; width: auto; padding-inline-end: 3rem; }
+  .signal-strip:has(input:checked) ul { width: 100%; min-width: 0; flex-wrap: wrap; gap: 0.7rem 1.375rem; }
+  .signal-strip:has(input:checked) ul[aria-hidden="true"] { display: none; }
+  .signal-hero:has(.signal-strip input:checked) .signal-portrait__orbit,
+  .signal-hero:has(.signal-strip input:checked) .signal-portrait__orbit::before { animation-play-state: paused; }
+  .signal-network[data-in-view] .signal-network__branch li { animation: signal-lift 470ms ease-out 180ms backwards; }
+  .signal-network__portrait::before { transform-origin: right; }
+  .signal-network__portrait::after { transform-origin: left; }
+  .signal-network__branch--0 li::after { transform-origin: right; }
+  .signal-network__branch--1 li::after { transform-origin: left; }
+  .signal-network[data-in-view] .signal-network__branch li:nth-child(2) { animation-delay: 310ms; }
+  .signal-network[data-in-view] .signal-network__branch li:nth-child(3) { animation-delay: 450ms; }
+  .signal-network[data-in-view] .signal-network__branch li:nth-child(n+4) { animation-delay: 580ms; }
+  .signal-network[data-in-view] .signal-network__portrait::before,
+  .signal-network[data-in-view] .signal-network__portrait::after { animation: signal-grow 700ms ease-out backwards; }
+  .signal-network__branch a { transition: border-color 200ms, transform 200ms; }
+  .signal-network__branch svg { transition: scale 200ms; }
+  .signal-network__branch a:focus-visible svg { scale: 1.15; }
+  .signal-network:has(a:is(:hover, :focus-visible)) canvas { filter: brightness(1.26); }
+  .contact-terminal[data-in-view] .terminal-index li { animation: signal-row 360ms ease-out backwards; }
+  .contact-terminal[data-in-view] .terminal-index li:nth-child(even) { animation-delay: 100ms; }
+  .terminal-entry, .terminal-entry > :last-child { animation: signal-row 240ms ease-out; }
+  .signal-button svg, .portfolio-footer a svg, .signal-hero__socials svg { transition: translate 200ms; }
+  .signal-button:active { scale: 0.98; }
+  .signal-network__branch a:active { transform: scale(.985); }
+  .work-entry__visual { transition: transform 260ms ease-out, border-color 200ms; }
+  .work-entry__visual img { transition: scale 360ms ease-out; }
+  .work-entry__visual:focus-visible img { scale: 1.035; }
+  .work-index a, .terminal-index button, .terminal-input button, .portfolio-header nav a { transition: color 180ms, background-color 180ms; }
+  .signal-afterhours[data-in-view] h2 { animation: signal-sync 600ms steps(5); }
+  .signal-afterhours__field { transition: opacity 220ms; }
+  .portfolio-internal__main > article > header { animation: signal-lift 440ms ease-out; }
+}
+
+@keyframes signal-letter {
+  from { transform: translateY(0.23em) rotate(6deg); opacity: 0.12; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes signal-lift { from { opacity: 0.22; transform: translateY(1.25rem); } to { opacity: 1; transform: none; } }
+@keyframes signal-row { from { opacity: 0.4; translate: -0.75rem; } to { opacity: 1; translate: 0; } }
+@keyframes signal-unfold { from { rotate: -17deg; scale: 0.86; } to { rotate: 0deg; scale: 1; } }
+@keyframes signal-orbit { to { rotate: 1turn; } }
+@keyframes signal-drift { to { transform: translateX(-50%); } }
+@keyframes signal-caret { 50% { opacity: 0; } }
+@keyframes signal-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes signal-sync {
+  0%, 65% { text-shadow: -3px 0 #bdf37b83, 3px 0 #4affdb69; }
+  25%, 85% { text-shadow: 2px 0 #bdf37b4d, -1px 0 #4affdb69; }
+  100% { text-shadow: none; }
+}
+
+/* The browser maps animation progress to actual scroll position, including
+   reversing direction and jumping to anchors. Unsupported engines keep the layout. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .portfolio-signal :is(.signal-about > div, .signal-journal li, .signal-section h2, .work-intro, .work-entry__copy, .work-entry__visual, .contact-terminal, .github-calendar) {
+      animation: signal-passage linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    .portfolio-signal :is(.signal-hero__visual, .signal-afterhours__field) {
+      animation: signal-depth linear both;
+      animation-timeline: view();
+    }
+    .signal-journal li::before {
+      animation: signal-marker linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 95%;
+    }
+  }
+}
+@keyframes signal-passage {
+  0% { opacity: 0.25; translate: 0 1.5rem; }
+  16%, 73% { opacity: 1; translate: none; }
+  100% { opacity: 0.4; translate: 0 -1rem; }
+}
+@keyframes signal-depth { from { translate: 0 -4%; } to { translate: 0 4%; } }
+@keyframes signal-marker { 0%, 100% { opacity: 0.35; } 64% { opacity: 1; box-shadow: 0 0 12px var(--accent); } }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .portfolio-signal[data-pointer], .portfolio-signal[data-pointer] * { cursor: none; }
+  .portfolio-signal[data-pointer] :is(input, textarea, [contenteditable]) { cursor: text; }
+  .portfolio-signal[data-pointer] :is(select, [draggable=true], video, iframe, button:disabled) { cursor: auto; }
+  .signal-cursor[data-mode] { display: block; position: fixed; inset: 0; pointer-events: none; z-index: 100; overflow: clip; }
+  .signal-cursor > * { position: absolute; left: 0; top: 0; pointer-events: none; }
+  .signal-cursor__tip { z-index: 2; width: 0; height: 0; }
+  .signal-cursor__tip::before, .signal-cursor__tip::after { content: ""; position: absolute; transition: scale 150ms, opacity 150ms, border-color 150ms; }
+  .signal-cursor__tip::before { background: #c8ff7b; width: 10px; height: 14px; clip-path: polygon(0 0, 94% 62%, 53% 69%, 32% 100%); }
+  .signal-cursor__tip::after { inset: -14px; border: 1px solid #caff89; border-radius: 50%; scale: 0.3; opacity: 0; }
+  .signal-cursor[data-mode="link"] .signal-cursor__tip::before { width: 6px; height: 6px; border-radius: 50%; clip-path: none; translate: -50% -50%; }
+  .signal-cursor[data-mode="project"] .signal-cursor__tip::before, .signal-cursor[data-mode="scan"] .signal-cursor__tip::before {
+    width: 15px;
+    height: 15px;
+    translate: -50% -50%;
+    clip-path: polygon(0 45%, 45% 45%, 45% 0, 55% 0, 55% 45%, 100% 45%, 100% 55%, 55% 55%, 55% 100%, 45% 100%, 45% 55%, 0 55%);
+  }
+  .signal-cursor:is([data-mode="link"], [data-mode="project"]) .signal-cursor__tip::after { opacity: 0.7; scale: 1; }
+  .signal-cursor[data-mode="project"] .signal-cursor__tip::after { scale: 1.55; }
+  .signal-cursor__glow { width: 28rem; height: 28rem; margin: -14rem; border-radius: 50%; background: radial-gradient(closest-side, #abf36316, transparent); }
+  .signal-cursor i { opacity: 0; width: 3px; height: 3px; border-radius: 50%; background: var(--accent); }
+  .signal-cursor i:nth-last-child(-n+3) { width: 2px; height: 2px; }
+
+  .signal-name > span { transition: color 330ms, text-shadow 330ms; }
+  .signal-name > span:hover { color: var(--accent); text-shadow: 0 0 1rem #bdf37b6b; transition-duration: 45ms; }
+  .signal-button:hover, .signal-button:focus-visible { box-shadow: 0 0 16px #bcf37845; }
+  .signal-button:not(.signal-button--primary):hover { border-color: #63e6d6; box-shadow: 0 0 14px #64f0dc44; }
+  .signal-button:hover svg, .portfolio-footer a:hover svg, .signal-hero__socials a:hover svg { translate: 3px -2px; }
+  .signal-button, .work-entry__visual, .terminal-index button, .signal-network__branch a { position: relative; isolation: isolate; }
+  .signal-button::before, .work-entry__visual::after, .terminal-index button::before, .signal-network__branch a::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 170ms;
+    background: radial-gradient(circle 90px at var(--spot-x, 50%) var(--spot-y, 50%), #bdf37b38, transparent);
+  }
+  .signal-button:hover::before, .work-entry__visual:hover::after, .terminal-index button:hover::before, .signal-network__branch a:hover::before { opacity: 1; }
+  .signal-button:not(.signal-button--primary)::before { background: radial-gradient(circle 80px at var(--spot-x, 50%) var(--spot-y, 50%), #57f2e53b, transparent); }
+  .signal-button--primary::before { background: radial-gradient(circle 65px at var(--spot-x, 50%) var(--spot-y, 50%), #fff9, transparent); }
+  .signal-button::before, .terminal-index button::before, .signal-network__branch a::before { z-index: -1; }
+  .signal-button:hover::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 2px;
+    background: radial-gradient(circle 65px at var(--spot-x, 50%) var(--spot-y, 50%), #fff, transparent);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+  }
+  .signal-button:not(.signal-button--primary):hover::after { background: radial-gradient(circle 72px at var(--spot-x, 50%) var(--spot-y, 50%), #befffb, #45f6ee 40%, transparent); }
+  .work-entry__visual { transform: perspective(1200px) rotateX(0deg) rotateY(0deg); }
+  .work-entry__visual:hover {
+    transform: perspective(1200px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  }
+  .work-entry__visual:hover img { scale: 1.035; }
+  .work-entry__visual::after { background: radial-gradient(circle 160px at var(--spot-x, 50%) var(--spot-y, 50%), #d7ff9b35, transparent); }
+  .signal-network__branch a:hover { transform: translateY(-3px); }
+  .signal-network__branch a:hover svg { scale: 1.15; }
+  .signal-network__branch li:has(a:hover)::after { animation: signal-charge 650ms ease-out; }
+  .signal-portrait:hover .signal-portrait__orbit { border-color: #bdf37b79; }
+  .signal-journal li:hover::before { box-shadow: 0 0 10px var(--accent); }
+  .signal-journal li:hover h3 { color: var(--accent); }
+  .signal-journal li:hover { background: radial-gradient(ellipse at var(--spot-x, 50%) var(--spot-y, 50%), #98bf6317, transparent 68%); }
+}
+@keyframes signal-charge { from { scale: 0 1; } to { scale: 1 1; } }
+@media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse), (scripting: none) {
+  .portfolio-signal .signal-portrait[data-in-view] .signal-portrait__orbit,
+  .portfolio-signal .signal-portrait[data-in-view] .signal-portrait__orbit::before { animation: none; }
+  .signal-strip__track { width: 100%; animation: none; }
+  .signal-strip__track ul { width: 100%; min-width: 0; flex-wrap: wrap; gap: 0.7rem 1.375rem; justify-content: center; padding-inline: var(--gutter); }
+  .signal-strip__track ul[aria-hidden="true"], .signal-strip__pause { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-signal *, .portfolio-signal *::before, .portfolio-signal *::after {
+    animation: none !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

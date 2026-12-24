@@ -24,6 +24,7 @@ export function ContactTerminal({ name, title, email, socials, projectsHref, ski
     ...socials.map((social) => ({ command: social.id, description: `Visit ${social.label}`, href: social.url })),
     { command: "projects", description: "Explore the project archive", href: projectsHref },
     { command: "skills", description: "Explore the technical toolkit", href: skillsHref },
+    ...(skillsHref === "#skills" ? [{ command: "animation", description: "Replay the skill network", output: "Skill network selected." }] : []),
     { command: "clear", description: "Clear the session" },
   ];
 
@@ -41,6 +42,12 @@ export function ContactTerminal({ name, title, email, socials, projectsHref, ski
       return;
     }
     const entry = commands.find((item) => item.command === command);
+    if (command === "animation" && entry && skillsHref === "#skills") {
+      const network = document.getElementById("toolkit");
+      network?.dispatchEvent(new Event("signal-replay"));
+      network?.scrollIntoView({ block: "center" });
+      network?.querySelector("a")?.focus({ preventScroll: true });
+    }
     const result = command === "help"
       ? { command, description: "Available commands", output: commands.map((item) => item.command).join(" · ") }
       : entry ?? { command, description: "Unknown command", output: "Type help to see available commands." };
