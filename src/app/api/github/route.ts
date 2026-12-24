@@ -1,11 +1,9 @@
 import { NextResponse } from "next/server";
+import { getGithubCalendar } from "@/lib/github-calendar";
 
 export async function GET() {
-  return NextResponse.json(
-    {
-      error: "Not Implemented",
-      message: "GitHub API integration is deferred to a future phase.",
-    },
-    { status: 501 },
-  );
+  const calendar = await getGithubCalendar();
+  return calendar
+    ? NextResponse.json(calendar, { headers: { "Cache-Control": "public, max-age=300, s-maxage=3600" } })
+    : NextResponse.json({ error: "GitHub contributions are temporarily unavailable." }, { status: 503 });
 }

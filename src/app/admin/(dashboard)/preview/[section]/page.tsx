@@ -7,7 +7,6 @@ import { MeSection } from "@/components/me-section";
 import { ProjectDetail } from "@/components/project-detail";
 import { ProjectsGrid } from "@/components/projects-grid";
 import { SkillsSection } from "@/components/skills-section";
-import { navigationItems } from "@/config/navigation";
 import { contactConfig } from "@/data/contact";
 import { requireAdministrator } from "@/lib/cms/admin";
 import { readDraft, readRevision, revisionId } from "@/lib/cms/content";
@@ -32,9 +31,6 @@ export default async function Preview({ params, searchParams }: {
   const { profile, projects, skills, certificates, settings, fun } = mapMedia(content, value =>
     managedMedia.test(value) ? value + "?draft=1" : value);
   const project = projects.find(item => item.slug === slug);
-  const links = navigationItems.map(item => ({
-    ...item, href: "/admin/preview/" + (item.href === "/" ? "settings" : item.href.slice(1)) + revisionQuery,
-  }));
 
   return <div className="min-w-0 space-y-4">
     <header className="grid gap-2 rounded-xl border border-border bg-background p-4">
@@ -61,7 +57,7 @@ export default async function Preview({ params, searchParams }: {
         <dt className="font-semibold">SEO title</dt><dd>{settings.seoTitle}</dd>
         <dt className="mt-2 font-semibold">Description</dt><dd>{settings.description}</dd>
       </dl>
-      <HomeExperience profile={profile} navigationItems={links} />
+      <HomeExperience profile={profile} socials={settings.socialLinks} skillCategories={skills} projects={projects} contact={settings.contact} previewRevision={revision ?? ""} />
     </>}
     {section === "contact" && <ContactSection {...settings.contact}
       copyConfirmation={contactConfig.copyConfirmation} socialLinks={settings.socialLinks}

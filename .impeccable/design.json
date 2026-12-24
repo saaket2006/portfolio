@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-24T00:00:00Z",
+  "title": "Design System: Saaket Baldawa Portfolio",
+  "extensions": {
+    "breakpoints": {
+      "stackedNavigation": "880px",
+      "stackedContent": "760px",
+      "compactControls": "380px"
+    },
+    "motion": {
+      "heroEntrance": "520ms ease-out",
+      "buttonFeedback": "160ms"
+    }
+  }
+}

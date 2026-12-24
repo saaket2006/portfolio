@@ -1,5 +1,7 @@
+import { Suspense } from "react";
+import { GithubActivity, GithubActivityFallback } from "@/components/github-activity";
 import { InternalPageShell } from "@/components/internal-page-shell";
-import { ProjectsGrid } from "@/components/projects-grid";
+import { ProjectShowcase } from "@/components/project-showcase";
 
 import { readPublished } from "@/lib/cms/content";
 import { sectionMetadata } from "@/lib/seo";
@@ -10,7 +12,8 @@ export default async function ProjectsPage() {
   const { projects } = await readPublished();
   return (
     <InternalPageShell activeHref="/projects">
-      <ProjectsGrid projects={projects} showSkillsLink />
+      <ProjectShowcase projects={projects} />
+      <Suspense fallback={<GithubActivityFallback />}><GithubActivity /></Suspense>
     </InternalPageShell>
   );
 }

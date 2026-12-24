@@ -1,3 +1,4 @@
+import { ContactTerminal } from "@/components/contact-terminal";
 import { ContactSection } from "@/components/contact-section";
 import { InternalPageShell } from "@/components/internal-page-shell";
 import { contactConfig } from "@/data/contact";
@@ -8,7 +9,7 @@ import { sectionMetadata } from "@/lib/seo";
 export const metadata = sectionMetadata("/contact");
 
 export default async function ContactPage() {
-  const { settings: { contact, socialLinks } } = await readPublished();
+  const { profile, settings: { contact, socialLinks } } = await readPublished();
   return (
     <InternalPageShell activeHref="/contact">
       <ContactSection
@@ -22,6 +23,9 @@ export default async function ContactPage() {
         opportunities={contact.opportunities}
         form={contactConfig.form}
       />
+      <div className="mt-10">
+        <ContactTerminal name={profile.name} title={profile.title} email={contact.email} socials={socialLinks} projectsHref="/projects" skillsHref="/skills" />
+      </div>
     </InternalPageShell>
   );
 }
